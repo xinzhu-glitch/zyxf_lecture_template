@@ -1,0 +1,127 @@
+% !TeX program = xelatex
+\documentclass{zyxf_lecture}
+
+% ---------- 封面信息自定义（可选，按需修改） ----------
+\renewcommand{\CourseTitle}{概率论与数理统计}
+\renewcommand{\CoverSubtitle}{期末复习讲义}
+\renewcommand{\CoverPart}{数理统计部分}
+\renewcommand{\BoxLineOne}{本讲义覆盖期末考试数理统计核心考点，}
+\renewcommand{\BoxLineTwo}{包含知识点回顾、易错点提醒与典型例题，}
+\renewcommand{\BoxLineThree}{适用于期末复习讲座使用。}
+\renewcommand{\SpeakerName}{xxx}
+\renewcommand{\CoverDate}{June 13, 2026}
+
+\begin{document}
+
+% ---------- 封面 ----------
+\makecoverpage
+
+% ---------- 目录 ----------
+\tableofcontents
+\clearpage
+
+% ======================================================
+\section{点估计}
+
+\subsection{矩估计法}
+
+矩估计法的基本思想是用样本矩去估计总体矩，从而得到未知参数的估计量。
+
+\begin{definitionbox}[矩估计法]
+设总体 $X$ 的分布中含有未知参数 $\theta_1,\theta_2,\dots,\theta_k$，
+若总体的 $j$ 阶矩 $\mu_j = E(X^j)$ 存在，
+则令样本矩 $A_j = \dfrac{1}{n}\sum_{i=1}^{n} X_i^j$ 与总体矩相等，
+解出参数即为矩估计量。
+\end{definitionbox}
+
+\begin{examplebox}
+设总体 $X \sim U(0,\theta)$，$X_1,\dots,X_n$ 为其样本，求 $\theta$ 的矩估计量。
+
+\textbf{解：} 由于 $E(X) = \dfrac{\theta}{2}$，令 $\bar{X} = \dfrac{\theta}{2}$，
+解得矩估计量 $\hat{\theta} = 2\bar{X}$。
+\end{examplebox}
+
+\begin{cautionbox}
+矩估计法依赖于总体矩的存在性，当总体的某阶矩不存在（如柯西分布）时，
+矩估计法可能失效，应改用极大似然估计法或其他方法。
+\end{cautionbox}
+
+\subsection{极大似然估计法}
+
+\begin{definitionbox}[似然函数]
+设总体 $X$ 的概率密度（或分布律）为 $f(x;\theta)$，
+则样本的似然函数定义为
+\[
+  L(\theta) = \prod_{i=1}^{n} f(x_i;\theta).
+\]
+使 $L(\theta)$ 达到最大的 $\hat{\theta}$ 称为 $\theta$ 的极大似然估计量。
+\end{definitionbox}
+
+\begin{methodbox}[求解步骤]
+\begin{enumerate}
+  \item 写出似然函数 $L(\theta)$；
+  \item 取对数得到对数似然函数 $\ln L(\theta)$；
+  \item 对 $\theta$ 求导并令其为零，解出 $\hat{\theta}$；
+  \item 检验该解是否确为极大值点。
+\end{enumerate}
+\end{methodbox}
+
+\begin{tipbox}
+当似然函数中含有指示函数（如 $0 < x_i < \theta$）时，
+不能直接求导，需结合参数取值范围分析单调性来确定最大值点。
+\end{tipbox}
+
+\begin{remarknote}
+矩估计与极大似然估计在某些分布下结果相同，但一般情况下两者并不一致。
+\end{remarknote}
+
+\begin{exercisebox}
+设总体 $X$ 服从指数分布，密度函数为 $f(x;\lambda) = \lambda e^{-\lambda x}\ (x>0)$，
+求 $\lambda$ 的矩估计量与极大似然估计量，并比较两者是否相同。
+\end{exercisebox}
+
+% ======================================================
+\section{区间估计}
+
+\subsection{置信区间的基本概念}
+
+\begin{importantbox}[必背结论]
+设 $\theta$ 为未知参数，若存在统计量 $\hat{\theta}_1, \hat{\theta}_2$，
+使得对给定的 $\alpha$，有
+\[
+  P(\hat{\theta}_1 < \theta < \hat{\theta}_2) = 1-\alpha,
+\]
+则称 $(\hat{\theta}_1,\hat{\theta}_2)$ 为 $\theta$ 的置信水平为 $1-\alpha$ 的置信区间。
+\end{importantbox}
+
+\begin{thinkbox}
+为什么置信水平为 $95\%$ 不能理解为"参数落在该区间的概率为 $95\%$"？
+请结合频率解释思考置信区间的真正含义。
+\end{thinkbox}
+
+\subsection{正态总体均值的置信区间}
+
+\begin{methodbox}[方差已知时]
+当 $\sigma^2$ 已知时，$\mu$ 的置信水平为 $1-\alpha$ 的置信区间为
+\[
+  \left(\bar{X} - \dfrac{\sigma}{\sqrt{n}} z_{\alpha/2},\ \
+        \bar{X} + \dfrac{\sigma}{\sqrt{n}} z_{\alpha/2}\right).
+\]
+\end{methodbox}
+
+\begin{methodbox}[方差未知时]
+当 $\sigma^2$ 未知时，用样本标准差 $S$ 代替 $\sigma$，
+此时 $\mu$ 的置信区间为
+\[
+  \left(\bar{X} - \dfrac{S}{\sqrt{n}} t_{\alpha/2}(n-1),\ \
+        \bar{X} + \dfrac{S}{\sqrt{n}} t_{\alpha/2}(n-1)\right).
+\]
+\end{methodbox}
+
+\begin{cautionbox}
+区分 $z_{\alpha/2}$ 与 $t_{\alpha/2}(n-1)$ 的使用条件：
+方差已知用正态分布分位数，方差未知用 $t$ 分布分位数，
+样本量较小时两者差异不可忽略。
+\end{cautionbox}
+
+\end{document}
