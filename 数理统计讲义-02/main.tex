@@ -1,0 +1,2121 @@
+% !TEX program = xelatex
+\documentclass{zyxf_lecture02}
+
+% ===== 额外需要的宏包 =====
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tikz}
+
+% ===== 数学命令（这些保留在 tex 中，因与具体课程内容相关）=====
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\chisq}{\chi^2}
+\newcommand{\xbar}{\bar{X}}
+\newcommand{\sbar}{\bar{x}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\dd}{\mathrm{d}}
+
+% ===== 封面信息设置 =====
+\renewcommand{\CourseTitle}{概率论与数理统计}
+\renewcommand{\CoverSubtitle}{期末复习讲义}
+\renewcommand{\CoverPart}{数理统计部分}
+\renewcommand{\BoxLineOne}{本讲义覆盖期末考试数理统计核心考点，}
+\renewcommand{\BoxLineTwo}{包含知识点回顾、易错点提醒与典型例题，}
+\renewcommand{\BoxLineThree}{适用于期末复习讲座使用。}
+\renewcommand{\SpeakerName}{朱新}
+\renewcommand{\CoverDate}{\today}
+
+% ===================================================
+\begin{document}
+
+% ===== 生成封面 =====
+\makecoverpage
+
+% ===== 目录 =====
+\tableofcontents
+\newpage
+
+% ===================================================
+\section{数理统计的基本概念与抽样分布}
+% ===================================================
+
+\subsection{总体与样本}
+
+\begin{knowledge}{总体、个体与简单随机样本}
+\textbf{总体}是研究对象的全体；\textbf{个体}是每个研究对象。通常用随机变量 $X$ 表示总体的某个数量指标。
+
+\medskip
+设 $X_1, X_2, \ldots, X_n$ 是来自总体 $X$ 的一个\textbf{简单随机样本}，需满足：
+\begin{enumerate}[leftmargin=2em]
+  \item 每个 $X_i$（$i=1,2,\ldots,n$）与总体 $X$ 同分布；
+  \item $X_1, X_2, \ldots, X_n$ 相互独立。
+\end{enumerate}
+
+\textbf{统计量}：设 $T = g(X_1, X_2, \ldots, X_n)$ 是样本的实值函数，且 $g$ 中\textbf{不含任何未知参数}，则 $T$ 称为统计量。
+
+\medskip
+\textbf{联合分布}：由独立同分布性，样本 $(X_1,\ldots,X_n)$ 的联合密度（或联合分布律）为
+\[
+  f(x_1,\ldots,x_n) = \prod_{i=1}^{n} f(x_i),\qquad
+  p(x_1,\ldots,x_n) = \prod_{i=1}^{n} p(x_i).
+\]
+这一"乘积结构"是后续推导似然函数、抽样分布的根本出发点。
+\end{knowledge}
+
+\begin{tipbox}{常见统计量速记}
+统计量本身仍是\textbf{随机变量}，在抽样前其取值不确定；一旦抽样完成得到具体数值 $x_1,\ldots,x_n$，对应的统计量取值称为\textbf{估计值}（一个具体的数）。区分"统计量"（随机变量）与"统计量的观测值"（数）在解题表述中非常重要。
+\end{tipbox}
+
+\begin{exercisebox}
+判断下列各式哪些是统计量（其中 $\mu,\sigma^2$ 为总体的未知参数）：
+\[
+\text{(1)}\ \ \bar{X}-\mu;\qquad
+\text{(2)}\ \ \max\{X_1,\ldots,X_n\};\qquad
+\text{(3)}\ \ \frac{\bar{X}}{\sigma};\qquad
+\text{(4)}\ \ X_1+X_2-2.
+\]
+\end{exercisebox}
+
+\begin{answerblank}[0cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第4题）}\quad
+你认为西安地铁 6 号线会晚点 $X$ 小时，其中 $X$ 服从一个未知参数为 $\lambda$ 的指数分布。为了验证你的假设，你记录了 5 辆地铁的晚点时间，得到数据 $x_1,x_2,\ldots,x_5$。以下选项中，哪个是统计量？
+
+(A) $X$ 的期望值，即 $1/\lambda$；\qquad
+(B) 样本均值 $\bar{x}=(x_1+x_2+x_3+x_4+x_5)/5$；
+
+(C) $1/\lambda$ 与 $\bar{x}$ 的绝对误差；\qquad
+(D) $X$ 的方差，即 $1/\lambda^2$。
+\end{exercisebox}
+
+\newpage
+\subsection{常用统计量}
+
+\begin{knowledge}{样本均值、方差与矩}
+\textbf{样本均值：}
+\[
+  \bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i
+\]
+
+\textbf{样本方差（无偏）：}
+\[
+  S^2 = \frac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar{X})^2
+  = \frac{1}{n-1}\left(\sum_{i=1}^{n}X_i^2 - n\bar{X}^2\right)
+\]
+
+\textbf{样本标准差：}$S = \sqrt{S^2}$
+
+\textbf{样本 $k$ 阶原点矩：}$\displaystyle A_k = \frac{1}{n}\sum_{i=1}^{n}X_i^k$（$k=1,2,\ldots$）
+
+\textbf{样本 $k$ 阶中心矩：}$\displaystyle B_k = \frac{1}{n}\sum_{i=1}^{n}(X_i-\bar{X})^k$（$k=1,2,\ldots$）
+
+\medskip
+注意：$B_2 = \dfrac{n-1}{n}S^2 \neq S^2$，即样本二阶中心矩是总体方差的\textbf{渐近无偏}估计量。
+
+\medskip
+\textbf{基本性质：}若总体 $X$ 的均值 $\E(X)=\mu$，方差 $\D(X)=\sigma^2$ 存在，则
+\[
+  \E(\bar{X}) = \mu,\quad \D(\bar{X}) = \frac{\sigma^2}{n},\quad \E(S^2) = \sigma^2.
+\]
+\end{knowledge}
+
+\begin{knowledge}{顺序统计量与经验分布函数}
+将样本 $X_1,\ldots,X_n$ 按从小到大重新排列，得到
+\[
+  X_{(1)}\leq X_{(2)}\leq \cdots \leq X_{(n)},
+\]
+分别称为第 $1,2,\ldots,n$ \textbf{顺序统计量}。其中：
+\begin{itemize}[leftmargin=2em]
+  \item $X_{(1)}=\min\{X_1,\ldots,X_n\}$，$X_{(n)}=\max\{X_1,\ldots,X_n\}$；
+  \item 极差 $R = X_{(n)}-X_{(1)}$；
+  \item 中位数 $X_{(\frac{n+1}{2})}$（$n$ 为奇数）或 $\dfrac{1}{2}\left(X_{(n/2)}+X_{(n/2+1)}\right)$（$n$ 为偶数）。
+\end{itemize}
+
+\medskip
+若总体 $X$ 的分布函数为 $F(x)$，密度为 $f(x)$，则
+\[
+  F_{(1)}(x)=1-[1-F(x)]^n,\qquad F_{(n)}(x)=[F(x)]^n.
+\]
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{分母是 $n-1$}：样本方差 $S^2$ 分母为 $n-1$，而不是 $n$。
+  \item \textbf{统计量不含未知参数}：若写出 $g$ 时混入了 $\mu$、$\sigma^2$ 等未知量，则它不是统计量。
+  \item \textbf{样本均值的方差}：$\D(\bar{X})=\sigma^2/n$，不要漏掉 $1/n$。
+  \item \textbf{$X_{(n)}$ 的分布函数是 $[F(x)]^n$，不是 $nF(x)$}：易因"最大值取大"的直觉而混淆乘方与倍乘关系。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设总体 $X \sim N(\mu, \sigma^2)$，$(X_1,X_2,\ldots,X_n)$ 为来自总体的简单随机样本。
+
+(1) 写出样本均值 $\bar{X}$ 和样本方差 $S^2$ 的计算公式；
+
+(2) 若 $\mu=2$，$\sigma^2=4$，$n=16$，求 $\E(\bar{X})$，$\D(\bar{X})$，$\E(S^2)$。
+\end{example}
+
+\begin{solution}
+(1) $\bar{X} = \frac{1}{n}\sum_{i=1}^{n}X_i$，$S^2 = \frac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar{X})^2$。
+
+(2) $\E(\bar{X}) = \mu = 2$，$\D(\bar{X}) = \frac{\sigma^2}{n} = \frac{4}{16} = \frac{1}{4}$，$\E(S^2) = \sigma^2 = 4$。
+\end{solution}
+
+\begin{answerblank}[4cm]
+\end{answerblank}
+
+\begin{example}
+设 $X_1,X_2,X_3,X_4,X_5$ 是来自总体 $X\sim U(0,1)$ 的简单随机样本，$X_{(1)}$ 为最小顺序统计量。求 $X_{(1)}$ 的分布函数 $F_{(1)}(x)$，并求 $P\{X_{(1)}>0.5\}$。
+\end{example}
+
+\begin{solution}
+$X$ 的分布函数 $F(x)=x$（$0\le x\le 1$）。由公式 $F_{(1)}(x)=1-[1-F(x)]^5=1-(1-x)^5$（$0\le x\le 1$）。
+
+$P\{X_{(1)}>0.5\}=1-F_{(1)}(0.5)=(1-0.5)^5=\dfrac{1}{32}$。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\newpage
+
+% ===================================================
+\subsection{三大抽样分布}
+% ===================================================
+
+\begin{knowledge}{分位数的定义}
+设随机变量 $X$ 的分布函数为 $F(x)$，对于给定的 $\alpha\in(0,1)$，称满足
+\[
+  P\{X>x_\alpha\}=\alpha,\quad\text{即}\quad 1-F(x_\alpha)=\alpha
+\]
+的点 $x_\alpha$ 为 $X$ 的\textbf{上侧 $\alpha$ 分位数}。常用记号：标准正态分布的上 $\alpha$ 分位数记为 $u_\alpha$（或 $z_\alpha$），$t$ 分布记为 $t_\alpha(n)$，$\chi^2$ 分布记为 $\chi^2_\alpha(n)$，$F$ 分布记为 $F_\alpha(n_1,n_2)$。
+
+\medskip
+由标准正态分布的对称性，$u_{1-\alpha}=-u_\alpha$；而 $\chi^2$ 与 $F$ 分布不对称，故 $\chi^2_{1-\alpha}(n)\neq -\chi^2_\alpha(n)$，需查表分别得到。
+\end{knowledge}
+
+\begin{knowledge}{$\Gamma$ 分布}
+若 $X$ 的密度函数为
+\[
+  f(x;\alpha,\lambda) = \begin{cases}
+    \dfrac{\lambda^\alpha}{\Gamma(\alpha)}\,x^{\alpha-1}e^{-\lambda x}, & x>0,\\
+    0, & x\leq 0,
+  \end{cases}
+\]
+则称 $X$ 服从参数为 $\alpha,\lambda$ 的 $\Gamma$ 分布，记为 $X\sim\Gamma(\alpha,\lambda)$。
+
+\medskip
+\textbf{性质：}$\E(X)=\dfrac{\alpha}{\lambda}$，$\D(X)=\dfrac{\alpha}{\lambda^2}$；可加性成立，即若 $X\sim\Gamma(\alpha_1,\lambda)$，$Y\sim\Gamma(\alpha_2,\lambda)$ 独立，则 $X+Y\sim\Gamma(\alpha_1+\alpha_2,\lambda)$。
+
+特殊情形：$\alpha=1$ 时为指数分布；$\alpha=n/2,\ \lambda=1/2$ 时为 $\chisq(n)$ 分布。
+\end{knowledge}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/tao分布.png}
+    \caption{$\Gamma$ 分布 }
+    \label{fig:my_label}
+\end{figure}
+
+\begin{knowledge}{$\chi^2$ 分布（卡方分布）}
+设 $X_1,X_2,\ldots,X_n$ 相互独立($n$ 称为\textbf{自由度})，且均服从标准正态分布 $N(0,1)$，则
+\[
+  \chi^2 = \sum_{i=1}^{n}X_i^2 \sim \chi^2(n).
+\]
+
+
+\medskip
+\textbf{性质：}
+\begin{itemize}[leftmargin=2em]
+  \item $\E(\chi^2)=n$，$\D(\chi^2)=2n$；
+  \item \textbf{可加性}：若 $\chi_1^2\sim\chi^2(n_1)$，$\chi_2^2\sim\chi^2(n_2)$ 独立，则 $\chi_1^2+\chi_2^2\sim\chi^2(n_1+n_2)$；
+  \item 当 $n\to\infty$ 时，$\dfrac{\chi^2-n}{\sqrt{2n}}\xrightarrow{d}N(0,1)$（由中心极限定理）。
+\end{itemize}
+\end{knowledge}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/卡方分布.png}
+    \caption{$\chi^2$ 分布 }
+    \label{fig:my_label}
+\end{figure}
+
+\begin{knowledge}{$t$ 分布（Student 分布）}
+设 $X\sim N(0,1)$，$Y\sim\chi^2(n)$，且 $X$ 与 $Y$ 相互独立，则
+\[
+  T = \frac{X}{\sqrt{Y/n}} \sim t(n).
+\]
+$n$ 称为\textbf{自由度}。
+
+\medskip
+\textbf{性质：}
+\begin{itemize}[leftmargin=2em]
+  \item $t$ 分布的密度函数关于原点对称，图形与标准正态类似但尾部更"厚"；
+  \item 当 $n\to\infty$ 时，$t(n)\to N(0,1)$；
+  \item 当 $n=1$ 时，$t(1)$ 即为标准柯西分布，此时 $\E(T)$ 不存在。
+\end{itemize}
+\end{knowledge}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/t分布.png}
+    \caption{$t$ 分布 }
+    \label{fig:my_label}
+\end{figure}
+
+\begin{knowledge}{$F$ 分布}
+设 $X\sim\chi^2(n_1)$，$Y\sim\chi^2(n_2)$，且 $X$ 与 $Y$ 相互独立，则
+\[
+  F = \frac{X/n_1}{Y/n_2} \sim F(n_1,n_2).
+\]
+$n_1$ 称为\textbf{分子自由度}，$n_2$ 称为\textbf{分母自由度}。
+
+\medskip
+\textbf{分位数关系：}$F_{1-\alpha}(n_1,n_2) = \dfrac{1}{F_\alpha(n_2,n_1)}$。
+
+\medskip
+\textbf{重要关系：}若 $F\sim F(n_1,n_2)$，则 $\dfrac{1}{F}\sim F(n_2,n_1)$；若 $T\sim t(n)$，则 $T^2\sim F(1,n)$。
+\end{knowledge}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/F分布.png}
+    \caption{$F$ 分布 }
+    \label{fig:my_label}
+\end{figure}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{构造分布时要明确各随机变量的独立性}：缺少独立性条件，三大分布的构造公式均不成立。
+  \item \textbf{$F$ 分布分位数互换公式}：注意自由度\textbf{同时互换}，$F_{1-\alpha}(n_1,n_2)=1/F_\alpha(n_2,n_1)$ 中分子分母位置要对应交换。
+  \item \textbf{$t$ 分布与正态的关系}：若 $T\sim t(n)$，则 $T^2\sim F(1,n)$，但 $T$ 本身不服从 $\chi^2$ 或 $F$ 分布。
+  \item \textbf{$\chi^2$ 分布的自由度等于"独立标准正态平方和"的个数}，不要与样本容量 $n$ 混淆（两者在某些定理中相差 $1$）。
+\end{itemize}
+\end{warning}
+\newpage
+
+\begin{example}
+设 $X\sim N(0,1)$，$Y\sim\chi^2(n)$，且 $X$、$Y$ 独立。
+
+(1) 写出 $T=\dfrac{X}{\sqrt{Y/n}}$ 的分布；
+
+(2) 若 $n=9$，$\alpha=0.05$，查表可得 $t_{0.025}(9)=2.2622$，求 $P\{|T|>2.2622\}$；
+
+(3) 说明当自由度很大时，$t$ 分布可用正态近似的原因。
+\end{example}
+
+\begin{solution}
+(1) $T\sim t(9)$。
+
+(2) $P\{|T|>2.2622\}=2\times0.025=0.05$。
+
+(3) 当 $n\to\infty$ 时，$\chi^2(n)/n\xrightarrow{P}1$，因此 $T\to X\sim N(0,1)$。
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+
+\begin{example}
+设 $X_1,\ldots,X_5,Y_1,\ldots,Y_3$ 相互独立，且均服从 $N(0,1)$。
+
+(1) 求 $Z=\dfrac{\frac{1}{5}\sum_{i=1}^5 X_i^2}{\frac{1}{3}\sum_{j=1}^3 Y_j^2}$ 的分布；
+
+(2) 求 $W=\sum_{i=1}^5 X_i^2+\sum_{j=1}^3 Y_j^2$ 的分布。
+\end{example}
+
+\begin{solution}
+(1) $\sum X_i^2\sim\chi^2(5)$，$\sum Y_j^2\sim\chi^2(3)$，且二者独立，由 $F$ 分布定义 $Z\sim F(5,3)$。
+
+(2) 由 $\chi^2$ 分布的可加性，$W\sim\chi^2(5+3)=\chi^2(8)$。
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+
+\begin{exercisebox}
+设 $X_1,\ldots,X_{16}$ 来自 $N(\mu,\sigma^2)$ 的简单随机样本。写出 $\dfrac{(\bar X-\mu)\sqrt{15}}{S}$ 服从的分布，并说明该统计量在区间估计中的作用。
+\end{exercisebox}
+
+\begin{answerblank}[2cm]
+\end{answerblank}
+\newpage
+% ===================================================
+\subsection{正态总体的抽样分布定理}
+% ===================================================
+
+\begin{knowledge}{单正态总体的三个核心定理}
+设 $X_1,X_2,\ldots,X_n$ 是来自总体 $N(\mu,\sigma^2)$ 的简单随机样本，则：
+
+\medskip
+\textbf{定理 1：}$\displaystyle \frac{\bar{X}-\mu}{\sigma/\sqrt{n}} \sim N(0,1)$.
+
+\textbf{定理 2：}$\displaystyle \frac{(n-1)S^2}{\sigma^2} \sim \chi^2(n-1)$，且 $\bar{X}$ 与 $S^2$ 相互独立.
+
+\textbf{定理 3（$\sigma^2$ 未知时对 $\mu$ 推断）：}$\displaystyle \frac{\bar{X}-\mu}{S/\sqrt{n}} \sim t(n-1)$.
+\end{knowledge}
+
+\begin{knowledge}{双正态总体的抽样分布定理}
+设 $X_1,\ldots,X_{n_1}$ 来自 $N(\mu_1,\sigma_1^2)$，$Y_1,\ldots,Y_{n_2}$ 来自 $N(\mu_2,\sigma_2^2)$，且两样本相互独立，记其样本均值与样本方差分别为 $\bar X,S_1^2$ 和 $\bar Y,S_2^2$，则：
+
+\medskip
+\textbf{定理 4：}
+\[
+  \frac{(\bar X-\bar Y)-(\mu_1-\mu_2)}{\sqrt{\dfrac{\sigma_1^2}{n_1}+\dfrac{\sigma_2^2}{n_2}}}\sim N(0,1).
+\]
+
+\textbf{定理 5：}
+\[
+  \frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}\sim F(n_1-1,n_2-1).
+\]
+
+\textbf{定理 6（方差齐性 $\sigma_1^2=\sigma_2^2=\sigma^2$ 时）：}记
+\[
+  S_w^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}
+\]
+为\textbf{合并方差}，则
+\[
+  \frac{(\bar X-\bar Y)-(\mu_1-\mu_2)}{S_w\sqrt{\dfrac{1}{n_1}+\dfrac{1}{n_2}}}\sim t(n_1+n_2-2).
+\]
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{自由度是 $n-1$}：$(n-1)S^2/\sigma^2\sim\chi^2(n-1)$，因为计算 $S^2$ 时已损失一个自由度。
+  \item \textbf{$\bar{X}$ 与 $S^2$ 的独立性仅对正态总体成立}，对一般总体不一定成立。
+  \item \textbf{双总体 $t$ 检验/置信区间的适用条件}：$\sigma_1^2=\sigma_2^2$（方差齐性），此时自由度为 $n_1+n_2-2$，且必须使用\textbf{合并方差} $S_w^2$，不能直接用 $S_1^2$ 或 $S_2^2$。
+  \item \textbf{定理 5 中 $F$ 统计量的分子分母顺序}：分子是第一个样本的 $S_1^2/\sigma_1^2$，分母是第二个样本的 $S_2^2/\sigma_2^2$，自由度顺序与之对应，写反会导致分位数查表错误。
+\end{itemize}
+\end{warning}
+
+\newpage
+\begin{example}
+设 $X_1,\ldots,X_{10}$ 是来自 $N(\mu,4)$ 的样本，$\bar{X}$ 为样本均值，$S^2$ 为样本方差。
+
+(1) 写出 $\bar{X}$、$(n-1)S^2/\sigma^2$ 各自的分布；
+
+(2) 求常数 $c$，使得 $P\left\{\left|\bar{X}-\mu\right|<c\right\}=0.95$（$u_{0.025}=1.96$）；
+
+(3) 若 $\mu$ 未知，写出用 $S$ 代替 $\sigma$ 后的枢轴量及其分布。
+\end{example}
+
+\begin{solution}
+(1) $\bar{X}\sim N(\mu,0.4)$，$\dfrac{9S^2}{4}\sim\chi^2(9)$。
+
+(2) $c = \dfrac{2\times1.96}{\sqrt{10}} = \dfrac{3.92}{\sqrt{10}}\approx 1.239$。
+
+(3) $T = \dfrac{\bar{X}-\mu}{S/\sqrt{10}}\sim t(9)$。
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+\begin{example}
+甲、乙两台机床加工同一种零件，分别从两台机床的产品中抽取 $n_1=8$，$n_2=10$ 件，测得直径的样本方差 $s_1^2=0.245$，$s_2^2=0.357$，假设两组样本相互独立且分别来自正态总体 $N(\mu_1,\sigma_1^2)$、$N(\mu_2,\sigma_2^2)$。
+
+(1) 写出 $\dfrac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}$ 服从的分布（含自由度）；
+
+(2) 若 $\sigma_1^2=\sigma_2^2$，写出合并方差 $S_w^2$ 的表达式并求其数值。
+\end{example}
+
+\begin{solution}
+(1) $\dfrac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}\sim F(7,9)$。
+
+(2) $S_w^2=\dfrac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}=\dfrac{7\times0.245+9\times0.357}{16}=\dfrac{1.715+3.213}{16}\approx0.308$。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+%\newpage
+
+\begin{thinkbox}
+为什么定理 2 中 $\bar X$ 与 $S^2$ 的独立性"仅对正态总体成立"？可以从 $\bar X$、$S^2$ 分别是样本的线性函数与二次型函数、且正态分布下线性函数与该线性函数的正交补部分相互独立这一事实去理解（数学证明超出本课程要求，但结论需牢记并用于解题）。
+\end{thinkbox}
+
+% ===================================================
+\section{参数估计}
+% ===================================================
+
+\subsection{点估计——矩估计法与最大似然估计法}
+
+\begin{knowledge}{矩估计法}
+\textbf{思想：}用样本矩替换总体矩，以样本矩的函数替换总体矩的函数。
+
+\medskip
+\textbf{步骤：}
+\begin{enumerate}[leftmargin=2em]
+  \item 计算总体前 $l$ 阶原点矩 $\alpha_k=\E(X^k)$（$l$ 为待估参数的个数）；
+  \item 令 $\alpha_k=A_k$（样本 $k$ 阶原点矩），建立 $l$ 个方程；
+  \item 解方程组，得到参数的矩估计量。
+\end{enumerate}
+
+\medskip
+若总体含两个未知参数 $\theta_1,\theta_2$（如 $N(\mu,\sigma^2)$ 中的 $\mu,\sigma^2$），通常联立
+\[
+  \E(X)=A_1,\qquad \E(X^2)=A_2
+\]
+两个方程求解，其中 $\D(X)=\E(X^2)-[\E(X)]^2$ 常被用来简化第二个方程。
+\end{knowledge}
+
+\begin{knowledge}{最大似然估计法（MLE）}
+\textbf{似然函数：}
+\[
+  L(\theta) = \prod_{i=1}^{n} f(x_i;\theta)\quad(\text{连续型}),\qquad
+  L(\theta) = \prod_{i=1}^{n} p(x_i;\theta)\quad(\text{离散型}).
+\]
+
+\textbf{求解步骤：}
+\begin{enumerate}[leftmargin=2em]
+  \item 写出似然函数 $L(\theta)$；
+  \item 取对数得对数似然函数 $\ell(\theta)=\ln L(\theta)$（连乘变连加，便于求导）；
+  \item 求解似然方程 $\dfrac{\dd \ell(\theta)}{\dd\theta}=0$，得 $\hat\theta_{\text{MLE}}$；
+  \item 若 $\ell(\theta)$ 不可导（如均匀分布），需直接分析 $L(\theta)$ 的单调性求最大值点。
+\end{enumerate}
+
+\textbf{多参数情形：}令各偏导数 $\dfrac{\partial \ell}{\partial\theta_i}=0$（$i=1,\ldots,k$），联立求解。
+
+\textbf{MLE 的不变性：}若 $\hat\theta$ 是 $\theta$ 的 MLE，则 $g(\hat\theta)$ 是 $g(\theta)$ 的 MLE（$g$ 是单值函数）。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{矩估计中 $\sigma^2$ 的估计量分母为 $n$}（即 $B_2$），而不是 $S^2$（分母为 $n-1$）。两者数值不同，写错会导致后续计算全部偏差。
+  \item \textbf{似然函数中的 $x_i$ 是观测值（已知数）}，$\theta$ 是变量；求导是对 $\theta$ 求导，而不是对 $x_i$。
+  \item \textbf{当参数的取值范围受样本限制时}（如 $U(0,\theta)$ 中 $\theta\geq x_{(n)}$），不能简单求导，需直接分析 $L(\theta)$ 的单调性。
+  \item \textbf{矩估计与最大似然估计的结果可能不同}：两者是不同的估计原则，不要假设它们必然一致（仅在部分常见分布中恰好相同）。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设总体 $X\sim\text{Exp}(\lambda)$（即 $f(x;\lambda)=\lambda e^{-\lambda x},\ x>0$），$X_1,\ldots,X_n$ 为样本，观测值为 $x_1,\ldots,x_n$。
+
+(1) 用矩估计法求 $\lambda$ 的估计量；
+
+(2) 用最大似然法求 $\lambda$ 的估计量。
+\end{example}
+
+\begin{solution}
+(1) 矩估计：$\E(X)=1/\lambda$，令 $1/\lambda=\bar{X}$，得 $\hat\lambda_{\text{矩}}=1/\bar{X}$。
+
+(2) MLE：$L(\lambda)=\lambda^n e^{-\lambda\sum x_i}$，$\ell(\lambda)=n\ln\lambda-\lambda\sum x_i$，令导数为零得 $\hat\lambda_{\text{MLE}}=1/\bar{x}$。
+\end{solution}
+
+\begin{answerblank}[4cm]
+\end{answerblank}
+
+\begin{example}
+设总体 $X\sim U(0,\theta)$（$\theta>0$ 未知），样本观测值为 $x_1,\ldots,x_n$。用最大似然法求 $\theta$ 的估计量。
+\end{example}
+
+\begin{solution}
+似然函数 $L(\theta)=\frac{1}{\theta^n}\cdot\mathbf{1}_{\theta\geq x_{(n)}}$，$L(\theta)$ 关于 $\theta$ 单调递减，故 $\hat\theta_{\text{MLE}}=x_{(n)}=\max(x_1,\ldots,x_n)$。
+\end{solution}
+
+\begin{answerblank}[4cm]
+\end{answerblank}
+\newpage
+
+\begin{example}
+设总体 $X\sim N(\mu,\sigma^2)$，$\mu,\sigma^2$ 均未知，$X_1,\ldots,X_n$ 为样本，观测值为 $x_1,\ldots,x_n$。
+
+(1) 求 $\mu,\sigma^2$ 的矩估计量；
+
+(2) 求 $\mu,\sigma^2$ 的最大似然估计量，并比较与矩估计量的关系。
+\end{example}
+
+\begin{solution}
+(1) 由 $\E(X)=\mu=A_1$，$\D(X)=\sigma^2=\E(X^2)-[\E(X)]^2$，令 $\E(X^2)=A_2$，解得
+\[
+  \hat\mu_{\text{矩}}=\bar X,\qquad
+  \hat\sigma^2_{\text{矩}}=A_2-A_1^2=\frac{1}{n}\sum_{i=1}^n(X_i-\bar X)^2=B_2.
+\]
+
+(2) 似然函数
+\[
+  L(\mu,\sigma^2)=\prod_{i=1}^n\frac{1}{\sqrt{2\pi}\sigma}\exp\left\{-\frac{(x_i-\mu)^2}{2\sigma^2}\right\}
+  =(2\pi\sigma^2)^{-n/2}\exp\left\{-\frac{1}{2\sigma^2}\sum(x_i-\mu)^2\right\}.
+\]
+对数似然
+\[
+  \ell(\mu,\sigma^2)=-\frac{n}{2}\ln(2\pi)-\frac{n}{2}\ln\sigma^2-\frac{1}{2\sigma^2}\sum(x_i-\mu)^2.
+\]
+分别令 $\dfrac{\partial\ell}{\partial\mu}=0$ 与 $\dfrac{\partial\ell}{\partial\sigma^2}=0$，解得
+\[
+  \hat\mu_{\text{MLE}}=\bar X,\qquad \hat\sigma^2_{\text{MLE}}=\frac{1}{n}\sum_{i=1}^n(X_i-\bar X)^2=B_2.
+\]
+即正态总体中 $\mu,\sigma^2$ 的矩估计与最大似然估计\textbf{恰好相同}，均为 $\bar X$ 与 $B_2$（分母为 $n$）。
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+\begin{exercisebox}
+设总体 $X$ 的密度函数为 $f(x;\theta)=\theta x^{\theta-1}$，$0<x<1$（$\theta>0$ 未知），$X_1,\ldots,X_n$ 为样本。请分别用矩估计法和最大似然法求 $\theta$ 的估计量。
+\end{exercisebox}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+\newpage
+
+\begin{knowledge}{最大似然估计的不变性原理}
+若 $\hat\theta$ 是参数 $\theta$ 的 MLE，$g(\cdot)$ 是\textbf{单值函数}（一一对应），则 $g(\hat\theta)$ 是 $g(\theta)$ 的 MLE。
+
+\medskip
+\textbf{应用场景：}已知某参数的 MLE，求其某个函数（如标准差、方差的倒数、分布的某个分位数等）的 MLE 时，\textbf{直接将该函数作用在原 MLE 上即可}，无需重新写似然函数求导。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{不变性原理对矩估计不成立}：$g(\hat\theta_{\text{矩}})$ 一般\textbf{不是} $g(\theta)$ 的矩估计，仅 MLE 具有此性质。
+  \item \textbf{$E(S)\neq\sigma$，但 $\hat\sigma_{\text{MLE}}=\sqrt{B_2}$ 是 $\sigma$ 的 MLE}：不要把"无偏估计"与"MLE"混淆，二者评价标准不同，$\sigma$ 的 MLE 不要求无偏。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设总体 $X\sim N(\mu,\sigma^2)$，$\mu,\sigma^2$ 均未知，$X_1,\ldots,X_n$ 为样本。已知 $\hat\mu_{\text{MLE}}=\bar X$，$\hat\sigma^2_{\text{MLE}}=B_2=\dfrac{1}{n}\sum_{i=1}^n(X_i-\bar X)^2$。
+
+(1) 求标准差 $\sigma$ 的 MLE；
+
+(2) 求 $P\{X>0\}=\Phi(\mu/\sigma)$ 的 MLE（$\Phi$ 为标准正态分布函数）。
+\end{example}
+
+\begin{solution}
+由不变性原理，$g(\theta)=\sqrt{\theta}$ 是单值函数，故
+\[
+  \hat\sigma_{\text{MLE}}=\sqrt{\hat\sigma^2_{\text{MLE}}}=\sqrt{B_2}.
+\]
+
+(2) 同理，$g(\mu,\sigma^2)=\Phi(\mu/\sigma)$ 关于 $(\mu,\sigma)$ 是确定的函数，故
+\[
+  \widehat{P\{X>0\}}_{\text{MLE}}=\Phi\left(\frac{\hat\mu_{\text{MLE}}}{\hat\sigma_{\text{MLE}}}\right)=\Phi\left(\frac{\bar X}{\sqrt{B_2}}\right).
+\]
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第5题）}\quad
+$\theta$ 是未知参数，$g$ 是 $\theta$ 的线性函数。下面说法正确的是（）
+
+(A) $\hat\theta$ 是 $\theta$ 的矩估计量，则 $g(\hat\theta)$ 必是 $g(\theta)$ 的矩估计量；
+
+(B) $\hat\theta$ 是 $\theta$ 的最大似然估计量，则 $g(\hat\theta)$ 必是 $g(\theta)$ 的最大似然估计量；
+
+(C) $\hat\theta$ 是 $\theta$ 的无偏估计量，则 $g(\hat\theta)$ 必是 $g(\theta)$ 的无偏估计量；
+
+(D) 以上说法均正确。
+\end{exercisebox}
+
+\begin{answerblank}[1.8cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第12题）}\quad
+伽玛分布的形状参数为 $3$，速率参数为未知的 $\beta$，其取值范围为 $(0,+\infty)$，概率密度为
+\[
+  f(x;\beta)=\frac{\beta^3x^2}{2}e^{-\beta x},\qquad x>0.
+\]
+已知数据 $1,1,2,3,5$ 为从该分布独立抽取的样本，求 $\beta$ 的最大似然估计量。
+\end{exercisebox}
+
+\begin{answerblank}[3.5cm]
+\end{answerblank}
+
+% ===================================================
+\subsection{估计量的评选准则}
+% ===================================================
+
+\begin{knowledge}{无偏性、有效性与相合性}
+\textbf{无偏性：}若 $\E(\hat\theta)=\theta$ 对一切 $\theta$ 成立，则称 $\hat\theta$ 是 $\theta$ 的\textbf{无偏估计}。
+
+\textbf{有效性：}设 $\hat\theta_1,\hat\theta_2$ 都是 $\theta$ 的无偏估计，若 $\D(\hat\theta_1)\leq\D(\hat\theta_2)$ 且至少有一个 $\theta$ 使不等号严格成立，则称 $\hat\theta_1$ 比 $\hat\theta_2$ \textbf{更有效}。
+
+\textbf{相合性（一致性）：}若对一切 $\varepsilon>0$，有 $\hat\theta_n\xrightarrow{P}\theta$（即 $\lim_{n\to\infty}P\{|\hat\theta_n-\theta|<\varepsilon\}=1$），则称 $\hat\theta_n$ 是 $\theta$ 的\textbf{相合估计}。
+
+\medskip
+\textbf{均方误差（MSE）：}
+\[
+  \text{MSE}(\hat\theta)=\E[(\hat\theta-\theta)^2]=\D(\hat\theta)+[\E(\hat\theta)-\theta]^2 = \D(\hat\theta)+[\text{偏差}]^2.
+\]
+MSE 可用于比较\textbf{有偏}估计量之间的优劣：MSE 越小，估计量整体表现越好。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item $S^2$ 是 $\sigma^2$ 的\textbf{无偏}估计；$B_2$ 是 $\sigma^2$ 的\textbf{渐近无偏}估计（即 $\E(B_2)\neq\sigma^2$，但 $\E(B_2)\to\sigma^2$，$n\to\infty$）。
+  \item $S$（样本标准差）\textbf{不是} $\sigma$ 的无偏估计：由 $\E(S)\neq\sqrt{\E(S^2)}=\sigma$（Jensen 不等式），$\E(S)<\sigma$。
+  \item \textbf{有效性比较只在无偏估计之间进行}；对有偏估计应使用 MSE 比较。
+  \item \textbf{无偏性不是越"准"越好的唯一标准}：某些有偏估计（如 MSE 更小者）在实际中可能更受欢迎，但本课程仍以无偏性为首要评选准则。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设 $X_1,\ldots,X_n$ 来自总体 $X$，$\E(X)=\mu$，$\D(X)=\sigma^2$。
+
+(1) 证明 $S^2=\dfrac{1}{n-1}\sum_{i=1}^n(X_i-\bar{X})^2$ 是 $\sigma^2$ 的无偏估计；
+
+(2) 设 $\hat\mu_1=\bar{X}$，$\hat\mu_2=X_1$，比较两者对 $\mu$ 的有效性。
+\end{example}
+
+\begin{solution}
+(1) $\E[\sum(X_i-\bar{X})^2]=(n-1)\sigma^2$，故 $\E(S^2)=\sigma^2$。
+
+(2) 两者均无偏，$\D(\hat\mu_1)=\sigma^2/n$，$\D(\hat\mu_2)=\sigma^2$，故 $\bar{X}$ 更有效。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{example}
+设总体 $X$ 的均值 $\E(X)=\mu$，方差 $\D(X)=\sigma^2$，$X_1,X_2,X_3$ 为来自总体的简单随机样本。考虑 $\mu$ 的两个估计量
+\[
+  \hat\mu_1=\frac{1}{3}X_1+\frac{1}{3}X_2+\frac{1}{3}X_3,\qquad
+  \hat\mu_2=\frac{1}{6}X_1+\frac{1}{3}X_2+\frac{1}{2}X_3.
+\]
+
+(1) 判断 $\hat\mu_1,\hat\mu_2$ 是否均为 $\mu$ 的无偏估计；
+
+(2) 比较 $\hat\mu_1$ 与 $\hat\mu_2$ 的有效性。
+\end{example}
+
+\begin{solution}
+(1) $\E(\hat\mu_1)=\frac{1}{3}\mu\times3=\mu$，$\E(\hat\mu_2)=\left(\frac16+\frac13+\frac12\right)\mu=\mu$，两者均为无偏估计（系数之和均为 $1$ 是关键）。
+
+(2) $\D(\hat\mu_1)=\left(\dfrac{1}{9}+\dfrac{1}{9}+\dfrac{1}{9}\right)\sigma^2=\dfrac{1}{3}\sigma^2$；
+$\D(\hat\mu_2)=\left(\dfrac{1}{36}+\dfrac{1}{9}+\dfrac{1}{4}\right)\sigma^2=\dfrac{1+4+9}{36}\sigma^2=\dfrac{14}{36}\sigma^2=\dfrac{7}{18}\sigma^2$。
+
+由 $\dfrac{1}{3}=\dfrac{6}{18}<\dfrac{7}{18}$，知 $\D(\hat\mu_1)<\D(\hat\mu_2)$，故 $\hat\mu_1$ 更有效。一般地，各分量系数相等（即算术平均）的线性无偏估计在所有线性无偏估计中方差最小。
+\end{solution}
+\vspace{5cm}
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{cautionbox}{判断"系数之和为 1"是无偏的必要条件}
+对线性估计量 $\hat\mu=\sum_{i=1}^n c_i X_i$（$X_i$ 同分布、均值为 $\mu$），$\E(\hat\mu)=\mu\sum c_i$。要使 $\hat\mu$ 对一切 $\mu$ 都无偏，必须 $\sum_{i=1}^n c_i=1$。这是判断"某线性组合是否为无偏估计"最快的检验方法。
+\end{cautionbox}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第16题）}\quad
+设 $\xi_1,\xi_2,\ldots,\xi_n$ 是独立同分布随机变量，且三阶中心矩等于零、四阶矩存在。求
+\[
+  \bar{\xi}=\frac{1}{n}\sum_{k=1}^{n}\xi_k
+  \quad\text{与}\quad
+  \frac{1}{n}\sum_{k=1}^{n}(\xi_k-\bar{\xi})^2
+\]
+的相关系数。
+\end{exercisebox}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第17题）}\quad
+设总体 $X$ 的分布函数为
+\[
+F(x;\beta)=
+\begin{cases}
+1-x^{-\beta}, & x>1,\\
+0, & x\leq 1,
+\end{cases}
+\qquad \beta>1,
+\]
+$x_1,\ldots,x_n$ 为来自总体的简单随机样本。
+
+(1) 求 $\beta$ 的矩估计量；\quad
+(2) 求 $\beta$ 的最大似然估计量；\quad
+(3) 证明该最大似然估计量是否具有相合性。
+\end{exercisebox}
+
+\begin{answerblank}[5cm]
+\end{answerblank}
+
+% ===================================================
+\subsection{区间估计}
+% ===================================================
+
+\begin{knowledge}{区间估计的基本思想}
+设 $\theta$ 为总体的未知参数，若存在统计量 $\hat\theta_1=\hat\theta_1(X_1,\ldots,X_n)$，$\hat\theta_2=\hat\theta_2(X_1,\ldots,X_n)$（$\hat\theta_1<\hat\theta_2$），使得
+\[
+  P\{\hat\theta_1<\theta<\hat\theta_2\}=1-\alpha,
+\]
+则称 $(\hat\theta_1,\hat\theta_2)$ 为 $\theta$ 的置信水平为 $1-\alpha$ 的\textbf{置信区间}，$\hat\theta_1,\hat\theta_2$ 分别称为\textbf{置信下限}与\textbf{置信上限}。
+
+\medskip
+\textbf{枢轴量法步骤：}
+\begin{enumerate}[leftmargin=2em]
+  \item 寻找一个含 $\theta$ 且分布已知（不依赖未知参数）的统计量 $G(X_1,\ldots,X_n;\theta)$（枢轴量）；
+  \item 由分位数确定 $P\{a<G<b\}=1-\alpha$；
+  \item 对不等式 $a<G<b$ 关于 $\theta$ 解出区间 $(\hat\theta_1,\hat\theta_2)$。
+\end{enumerate}
+\end{knowledge}
+
+\begin{knowledge}{单正态总体参数的置信区间}
+\textbf{单总体 $N(\mu,\sigma^2)$：}
+
+\medskip
+{\footnotesize
+\begin{tabular}{>{\bfseries}p{2.8cm} p{4.2cm} p{6.2cm}}
+  \toprule
+  情形 & 枢轴量 & 置信区间（置信度 $1-\alpha$）\\
+  \midrule
+  $\mu$（$\sigma^2$ 已知） &
+  $U=\dfrac{\bar{X}-\mu}{\sigma/\sqrt{n}}\sim N(0,1)$ &
+  $\left(\bar{X}-\dfrac{\sigma}{\sqrt{n}}u_{\alpha/2},\ \bar{X}+\dfrac{\sigma}{\sqrt{n}}u_{\alpha/2}\right)$\\[8pt]
+  $\mu$（$\sigma^2$ 未知） &
+  $T=\dfrac{\bar{X}-\mu}{S/\sqrt{n}}\sim t(n-1)$ &
+  $\left(\bar{X}-\dfrac{S}{\sqrt{n}}t_{\alpha/2}(n-1),\ \bar{X}+\dfrac{S}{\sqrt{n}}t_{\alpha/2}(n-1)\right)$\\[8pt]
+  $\sigma^2$（$\mu$ 未知） &
+  $\chi^2=\dfrac{(n-1)S^2}{\sigma^2}\sim\chi^2(n-1)$ &
+  $\left(\dfrac{(n-1)S^2}{\chi^2_{\alpha/2}(n-1)},\ \dfrac{(n-1)S^2}{\chi^2_{1-\alpha/2}(n-1)}\right)$\\
+  \bottomrule
+\end{tabular}
+}
+\end{knowledge}
+
+\begin{knowledge}{双正态总体参数的置信区间}
+设两正态总体相互独立，$\bar X,S_1^2$ 与 $\bar Y,S_2^2$ 分别为各自的样本均值与样本方差，$S_w^2$ 为合并方差。
+
+\medskip
+{\footnotesize
+\begin{tabular}{>{\bfseries}p{3cm} p{5.5cm} p{7cm}}
+  \toprule
+  情形 & 枢轴量 & 置信区间（置信度 $1-\alpha$）\\
+  \midrule
+  $\mu_1-\mu_2$（$\sigma_1^2,\sigma_2^2$ 已知） &
+  $U=\dfrac{(\bar X-\bar Y)-(\mu_1-\mu_2)}{\sqrt{\sigma_1^2/n_1+\sigma_2^2/n_2}}\sim N(0,1)$ &
+  $(\bar X-\bar Y)\pm u_{\alpha/2}\sqrt{\dfrac{\sigma_1^2}{n_1}+\dfrac{\sigma_2^2}{n_2}}$\\[10pt]
+  $\mu_1-\mu_2$（$\sigma_1^2=\sigma_2^2$ 未知） &
+  $T=\dfrac{(\bar X-\bar Y)-(\mu_1-\mu_2)}{S_w\sqrt{1/n_1+1/n_2}}\sim t(n_1+n_2-2)$ &
+  $(\bar X-\bar Y)\pm t_{\alpha/2}(n_1+n_2-2)\,S_w\sqrt{\dfrac{1}{n_1}+\dfrac{1}{n_2}}$\\[10pt]
+  $\dfrac{\sigma_1^2}{\sigma_2^2}$（$\mu_1,\mu_2$ 未知） &
+  $F=\dfrac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}\sim F(n_1-1,n_2-1)$ &
+  $\left(\dfrac{S_1^2}{S_2^2}\cdot\dfrac{1}{F_{\alpha/2}(n_1-1,n_2-1)},\ \dfrac{S_1^2}{S_2^2}\cdot\dfrac{1}{F_{1-\alpha/2}(n_1-1,n_2-1)}\right)$\\
+  \bottomrule
+\end{tabular}
+}
+\end{knowledge}
+
+\begin{knowledge}{单侧置信区间}
+有时只关心参数的某一侧界限（如产品寿命的"下限"、不合格率的"上限"），此时可构造\textbf{单侧置信区间}。
+
+\medskip
+以 $\mu$（$\sigma^2$ 已知）为例，由 $P\left\{\dfrac{\bar X-\mu}{\sigma/\sqrt{n}}<u_\alpha\right\}=1-\alpha$ 解出
+\[
+  \mu>\bar X-\dfrac{\sigma}{\sqrt n}u_\alpha,
+\]
+故 $\left(\bar X-\dfrac{\sigma}{\sqrt n}u_\alpha,\ +\infty\right)$ 是 $\mu$ 的置信水平为 $1-\alpha$ 的\textbf{单侧置信下限}。类似地可构造单侧置信上限 $\left(-\infty,\ \bar X+\dfrac{\sigma}{\sqrt n}u_\alpha\right)$。
+
+\medskip
+\textbf{关键区别}：双侧区间用 $\pm u_{\alpha/2}$（一对分位数对应 $\alpha/2$），单侧区间只用一个 $u_\alpha$（对应整个 $\alpha$）。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{$\sigma^2$ 的置信区间不对称}：两端分位数不等，分母分别是 $\chi^2_{\alpha/2}(n-1)$ 与 $\chi^2_{1-\alpha/2}(n-1)$，不能简单地写成 $\hat\theta\pm$某个量的形式。
+  \item \textbf{分位数下标含义}：$\chi^2_{\alpha/2}$ 是上侧 $\alpha/2$ 分位数，对应较"大"的分位点；$\chi^2_{1-\alpha/2}$ 对应较"小"的分位点。区间下限用大分位数作分母，上限用小分位数作分母——容易颠倒。
+  \item \textbf{$\sigma_1^2/\sigma_2^2$ 置信区间的两端均含 $F$ 分位数的倒数}：注意区分 $F_{\alpha/2}(n_1-1,n_2-1)$ 与 $F_{1-\alpha/2}(n_1-1,n_2-1)$，二者自由度顺序相同，不要与互换公式混淆。
+  \item \textbf{区间估计的随机性}：置信水平 $1-\alpha$ 是\textbf{频率意义}上的——即若重复抽样大量次，约有 $1-\alpha$ 比例的区间包含真值 $\theta$；对于\textbf{已经算出的具体区间}，"$\theta$ 落在该区间内"不再是概率事件（$\theta$ 是常数），不能说"该区间包含 $\theta$ 的概率为 $1-\alpha$"。
+  \item \textbf{单总体 vs 双总体公式的混用}：解题前先确认问题涉及一个总体还是两个总体，公式结构差异较大，混用是常见失分点。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+某工厂生产零件，直径 $X\sim N(\mu,\sigma^2)$（$\sigma$ 未知）。抽取 $n=16$ 个样本，测得 $\bar{x}=25.0\,\text{mm}$，$s^2=0.04\,\text{mm}^2$。求 $\mu$ 的置信水平为 $95\%$ 的置信区间。（已知 $t_{0.025}(15)=2.131$）
+\end{example}
+
+\begin{solution}
+$\left(25.0-\frac{0.2}{4}\times2.131,\ 25.0+\frac{0.2}{4}\times2.131\right)=(24.8935,\ 25.1065)$ mm.
+\end{solution}
+
+\begin{answerblank}[0.5cm]
+\end{answerblank}
+
+\begin{example}
+设某种电子元件的寿命 $X\sim N(\mu,\sigma^2)$，现抽取 $n=9$ 个元件，测得样本均值 $\bar x=1020$ 小时，样本标准差 $s=100$ 小时。求元件平均寿命 $\mu$ 的置信水平为 $95\%$ 的\textbf{单侧置信下限}（已知 $t_{0.05}(8)=1.860$）。
+\end{example}
+
+\begin{solution}
+单侧置信下限为
+\[
+  \bar x-\frac{s}{\sqrt n}t_{0.05}(8)=1020-\frac{100}{3}\times1.860\approx1020-62.0=958.0,
+\]
+即 $\mu$ 的置信水平为 $95\%$ 的单侧置信下限约为 $958.0$ 小时，意味着我们有 $95\%$ 的把握认为该批元件的平均寿命不低于 $958.0$ 小时。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{example}
+为比较两种安眠药 $A,B$ 的疗效，将 $A$ 药用于 $n_1=10$ 名患者、$B$ 药用于 $n_2=12$ 名患者，测得延长睡眠时间的样本均值分别为 $\bar x=2.30$，$\bar y=2.15$，样本方差分别为 $s_1^2=0.96$，$s_2^2=0.84$。假设两样本独立，均来自正态总体，且方差相等。
+
+(1) 求合并方差 $S_w^2$ 的估计值；
+
+(2) 求 $\mu_1-\mu_2$ 的置信水平为 $95\%$ 的置信区间（已知 $t_{0.025}(20)=2.086$）。
+\end{example}
+
+\begin{solution}
+(1) $S_w^2=\dfrac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}=\dfrac{9\times0.96+11\times0.84}{20}=\dfrac{8.64+9.24}{20}=\dfrac{17.88}{20}=0.894$。
+
+(2) $S_w\approx0.945$，$\sqrt{1/10+1/12}\approx0.4282$。
+
+置信区间为
+\[
+  (2.30-2.15)\pm 2.086\times0.945\times0.4282
+  \approx 0.15\pm0.844,
+\]
+即约为 $(-0.694,\ 0.994)$。由于区间包含 $0$，不能认为两种安眠药的平均疗效有显著差异。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+
+
+\begin{exercisebox}
+设 $X_1,\ldots,X_{25}$ 来自 $N(\mu,\sigma^2)$，测得 $\bar x=5.5$，$s^2=4$。求 $\sigma^2$ 的置信水平为 $90\%$ 的置信区间（已知 $\chi^2_{0.05}(24)=36.415$，$\chi^2_{0.95}(24)=13.848$）。
+\end{exercisebox}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+\newpage
+
+% ===================================================
+\section{假设检验}
+% ===================================================
+
+\subsection{假设检验的基本思想}
+
+\begin{knowledge}{假设检验的基本概念}
+\textbf{基本步骤：}
+\begin{enumerate}[leftmargin=2em]
+  \item 提出假设：原假设 $H_0$ 与备择假设 $H_1$；
+  \item 选取检验统计量，确定其在 $H_0$ 成立时的分布；
+  \item 给定显著性水平 $\alpha$，确定拒绝域；
+  \item 由样本观测值计算统计量的值，与拒绝域比较，作出判断。
+\end{enumerate}
+
+\medskip
+\textbf{两类错误：}
+\begin{center}
+\begin{tabular}{ccc}
+  \toprule
+  & $H_0$ 为真 & $H_0$ 为假 \\
+  \midrule
+  拒绝 $H_0$ & 第一类错误（弃真）概率 $\alpha$ & 正确\\
+  不拒绝 $H_0$ & 正确 & 第二类错误（取伪）概率 $\beta$\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{$p$ 值：}在观测到的样本结果下，能拒绝 $H_0$ 的最小显著性水平。判断规则：若 $p$ 值 $<\alpha$，则拒绝 $H_0$；否则不拒绝 $H_0$。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{"不拒绝 $H_0$"$\neq$"接受 $H_0$"}：假设检验只能在"拒绝"与"不能拒绝"之间作出结论，不拒绝并不意味着证明了 $H_0$ 为真，只是现有数据不足以否定它。
+  \item \textbf{单侧检验}：拒绝域只在一侧，临界值用 $\alpha$（非 $\alpha/2$）；双侧检验的临界值用 $\alpha/2$。审题时要看清 $H_1$ 是 $\neq$、$>$ 还是 $<$。
+  \item \textbf{$\alpha$ 与 $\beta$ 的关系}：在样本容量 $n$ 固定时，$\alpha$ 减小通常导致 $\beta$ 增大，两者不能同时任意缩小；只有增大 $n$ 才能同时降低两类错误的概率。
+  \item \textbf{$p$ 值法与拒绝域法等价}：两种方法得出的结论应一致，$p$ 值法的优势在于直接给出"显著性程度"。
+\end{itemize}
+\end{warning}
+
+% ===================================================
+\subsection{如何确定 $H_0$ 与 $H_1$}
+% ===================================================
+
+\begin{methodbox}{假设方向判断三步法}
+拿到应用题，按以下顺序确定 $H_0,H_1$：
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{找到题目中的"标准值/声称值" $\theta_0$}（如规定值、出厂指标、传统工艺水平等），这是 $H_0,H_1$ 中等号 $\theta=\theta_0$ 一侧的来源；
+  \item \textbf{判断检验类型}：
+  \begin{itemize}[leftmargin=1.6em]
+    \item 若问题是"是否\textbf{发生了变化}"（不论好坏）$\Rightarrow$ 双侧检验，$H_1:\theta\neq\theta_0$；
+    \item 若问题是"是否\textbf{提高/增大/超过}了"$\Rightarrow$ 右侧检验，$H_1:\theta>\theta_0$；
+    \item 若问题是"是否\textbf{降低/减小/低于}了"$\Rightarrow$ 左侧检验，$H_1:\theta<\theta_0$。
+  \end{itemize}
+  \item \textbf{"从严"原则定 $H_0$}：将\textbf{更需要用强有力证据才能推翻}的结论、或\textbf{维持现状/不轻易承认改进}的结论作为 $H_0$，把"希望证明的新结论"放在 $H_1$ 中。这样可以保证：只有数据足够显著时才会得出"有改进/有问题"的结论，避免轻率下结论。
+\end{enumerate}
+\end{methodbox}
+
+\begin{example}
+某药厂称其新药对某病的有效率不低于 $80\%$。质检部门抽样检验后想知道：该新药的有效率是否\textbf{达不到}厂方所称的标准？请写出 $H_0$ 与 $H_1$，并说明检验方向。
+\end{example}
+
+\begin{solution}
+标准值为 $p_0=0.8$。题目关心"是否达不到标准"，即怀疑\textbf{有效率偏低}，属左侧检验。
+
+按"从严"原则：质检部门要拿出证据才能否定厂方说法，因此把"达标"作为 $H_0$（不轻易否定厂方）：
+\[
+  H_0:p\geq0.8,\qquad H_1:p<0.8.
+\]
+若检验统计量落入左侧拒绝域，则拒绝 $H_0$，认定该药有效率确实达不到标准；否则不能否定厂方说法。
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+\begin{example}
+某车间改进了生产工艺，技术人员想验证\textbf{新工艺是否能提高}产品的某项指标（原工艺均值为 $\mu_0$）。请写出 $H_0$ 与 $H_1$。
+\end{example}
+
+\begin{solution}
+关心"是否\textbf{提高}"，属右侧检验。按"从严"原则，"工艺有改进"是希望证明的新结论，应放入 $H_1$；"工艺未改进（维持原有水平）"作为 $H_0$：
+\[
+  H_0:\mu\leq\mu_0,\qquad H_1:\mu>\mu_0.
+\]
+只有当样本证据足够强（落入右侧拒绝域）时，才能得出"新工艺确实提高了指标"的结论，体现了\textbf{"不轻易承认改进"}的从严精神。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{cautionbox}{$H_0$ 与 $H_1$ 互换会改变结论吗？}
+一般地，$H_0:\theta\leq\theta_0$ 与 $H_0:\theta=\theta_0$（同为 $H_1:\theta>\theta_0$ 时）使用\textbf{相同的拒绝域}，故检验结论一致；但若把"应作为 $H_0$"的命题错误地放进 $H_1$（即整体互换 $H_0$ 与 $H_1$），由于拒绝域随之翻转，\textbf{检验结论可能完全相反}（参见教材"互换原假设与备择假设检验结果相反"的例子）。这说明 $H_0,H_1$ 的选取\textbf{不是任意的}，必须依据"从严"原则，按题意确定何者需要更强证据才能被推翻。
+\end{cautionbox}
+
+\subsection{正态总体参数的假设检验}
+
+\begin{knowledge}{单正态总体参数检验表}
+\textbf{单总体 $N(\mu,\sigma^2)$，双侧检验（$H_1$ 含 $\neq$）：}
+
+{\footnotesize
+\begin{tabular}{>{\bfseries}p{1.5cm} p{1.5cm} p{4.2cm} p{5.0cm}}
+  \toprule
+  原假设 \(H_0\) & 条件 & 检验统计量 & 拒绝域（双侧）\\
+  \midrule
+  \(\mu=\mu_0\) & \(\sigma^2\) 已知 &
+  \(U=\dfrac{\sqrt{n}(\bar{X}-\mu_0)}{\sigma}\sim N(0,1)\) &
+  \(|u|>u_{\alpha/2}\)\\[8pt]
+  \(\mu=\mu_0\) & \(\sigma^2\) 未知 &
+  \(T=\dfrac{\sqrt{n}(\bar{X}-\mu_0)}{S}\sim t(n-1)\) &
+  \(|t|>t_{\alpha/2}(n-1)\)\\[8pt]
+  \(\sigma^2=\sigma_0^2\) & \(\mu\) 未知 &
+  \(\chi^2=\dfrac{(n-1)S^2}{\sigma_0^2}\sim\chi^2(n-1)\) &
+  \(\chi^2>\chi^2_{\alpha/2}(n-1)\) 或 \(\chi^2<\chi^2_{1-\alpha/2}(n-1)\)\\
+  \bottomrule
+\end{tabular}
+}
+
+\medskip
+\textbf{单侧检验拒绝域（以 $\mu=\mu_0$，$\sigma^2$ 已知为例）：}
+\[
+\begin{array}{lll}
+  H_1 & \text{拒绝域}\\
+  \mu>\mu_0 & u>u_\alpha\\
+  \mu<\mu_0 & u<-u_\alpha
+\end{array}
+\]
+其余统计量类似，将 $\alpha/2$ 改为 $\alpha$，并根据 $H_1$ 方向选取拒绝域的一侧。
+\end{knowledge}
+
+\begin{knowledge}{双正态总体参数检验表}
+设两正态总体独立，$n_1,n_2$ 为样本容量，检验关于 $\mu_1-\mu_2$ 或 $\sigma_1^2/\sigma_2^2$ 的假设（以双侧检验为例）：
+{\footnotesize
+\begin{tabular}{>{\bfseries}p{1.5cm} p{2.0cm} p{5.7cm} p{4cm}}
+  \toprule
+  原假设 \(H_0\) & 条件 & 检验统计量 & 拒绝域（双侧）\\
+  \midrule
+  \(\mu_1-\mu_2\) & \(\sigma_1^2,\sigma_2^2\) 已知 &
+  \(U=\dfrac{(\bar X-\bar Y)-\delta}{\sqrt{\sigma_1^2/n_1+\sigma_2^2/n_2}}\sim N(0,1)\) &
+  \(|u|>u_{\alpha/2}\)\\[8pt]
+  \(\mu_1-\mu_2\) & \(\sigma_1^2=\sigma_2^2\) 未知 &
+  \(T=\dfrac{(\bar X-\bar Y)-\delta}{S_w\sqrt{1/n_1+1/n_2}}\sim t(n_1+n_2-2)\) &
+  \(|t|>t_{\alpha/2}(n_1+n_2-2)\)\\[8pt]
+  \(\sigma_1^2=\sigma_2^2\) & \(\mu_1,\mu_2\) 未知 &
+  \(F=\dfrac{S_1^2}{S_2^2}\sim F(n_1-1,n_2-1)\) &
+  \(F>F_{\alpha/2}(n_1-1,n_2-1)\) 或 \(F<F_{1-\alpha/2}(n_1-1,n_2-1)\)\\
+  \bottomrule
+\end{tabular}
+}
+
+\medskip
+\textbf{配对数据 $t$ 检验：}若两组数据来自同一对象的"前后"测量（配对设计），令 $D_i=X_i-Y_i$，将 $D_1,\ldots,D_n$ 视为来自 $N(\mu_D,\sigma_D^2)$ 的单样本，转化为\textbf{单总体均值检验}：
+\[
+  T=\frac{\sqrt n(\bar D-0)}{S_D}\sim t(n-1)\quad(\text{在 } H_0:\mu_D=0 \text{ 下}).
+\]
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{方差未知时均值检验用 $t$ 分布，方差检验用 $\chi^2$ 分布}：不能混用，前者自由度为 $n-1$。
+  \item \textbf{双总体均值检验前应先检验方差是否相等}（用 $F$ 检验），再决定用合并方差 $S_w^2$ 还是其他校正方法（如 Welch 近似，超出本课程要求但需知道前提条件）。
+  \item \textbf{配对数据不能当作两个独立样本处理}：若数据是同一批对象的前后测量，必须用配对 $t$ 检验（即对差值 $D_i$ 作单样本检验），否则会因忽视相关性导致结论错误。
+  \item \textbf{$F$ 检验的拒绝域是两侧}：$F>F_{\alpha/2}(n_1-1,n_2-1)$ 或 $F<F_{1-\alpha/2}(n_1-1,n_2-1)$，且后者常利用 $F_{1-\alpha/2}(n_1-1,n_2-1)=1/F_{\alpha/2}(n_2-1,n_1-1)$ 转化为查表。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+某药厂声称其生产的某种药片中有效成分的平均含量为 $\mu_0=500\,\text{mg}$，已知标准差 $\sigma=12\,\text{mg}$。随机抽取 $n=36$ 片，测得样本均值 $\bar{x}=494\,\text{mg}$。在显著性水平 $\alpha=0.05$ 下，检验该药厂的声称是否成立。（$u_{0.025}=1.96$）
+\end{example}
+
+\begin{solution}
+$H_0:\mu=500$，$H_1:\mu\neq500$。统计量 $U=\frac{6\times(494-500)}{12}=-3$，$|u_0|=3>1.96$，拒绝 $H_0$。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{example}
+两台机器生产同种零件，分别抽取 $n_1=10$，$n_2=12$ 个样本，测得样本方差 $s_1^2=0.36$，$s_2^2=0.20$。在 $\alpha=0.10$ 下检验两机器生产的方差是否相等。已知 $F_{0.05}(9,11)=2.90$，$F_{0.05}(11,9)=3.11$。
+\end{example}
+
+\begin{solution}
+$H_0:\sigma_1^2=\sigma_2^2$，$F=S_1^2/S_2^2=1.80$，$0.322<1.80<2.90$，不拒绝 $H_0$。
+
+（其中 $F_{0.95}(9,11)=1/F_{0.05}(11,9)=1/3.11\approx0.322$。）
+\end{solution}
+
+\begin{answerblank}[4cm]
+\end{answerblank}
+
+
+
+\begin{example}
+某车间为研究新旧两种工艺对产品强度的影响，对 $8$ 件同一批原料分别用新、旧工艺各加工出一对样品，测得强度差值（新$-$旧）$d_i$ 的样本均值 $\bar d=2.4$，样本标准差 $s_d=3.2$。在 $\alpha=0.05$ 下检验新工艺是否能提高产品强度（已知 $t_{0.05}(7)=1.895$）。
+\end{example}
+
+\begin{solution}
+这是\textbf{配对数据}问题。设 $\mu_D$ 为差值总体均值。
+
+$H_0:\mu_D\leq0$（新工艺不优于旧工艺），$H_1:\mu_D>0$（新工艺更优），属\textbf{右侧检验}。
+
+统计量 $T=\dfrac{\sqrt 8\,\bar d}{s_d}=\dfrac{\sqrt 8\times2.4}{3.2}\approx2.121$。
+
+由于 $T\approx2.121>t_{0.05}(7)=1.895$，落入拒绝域，故拒绝 $H_0$，可认为新工艺显著提高了产品强度。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\begin{example}
+某厂生产的电池寿命 $X\sim N(\mu,\sigma^2)$，要求平均寿命不低于 $300$ 小时。现抽取 $n=16$ 个样本，测得 $\bar x=290$，$s=40$。在 $\alpha=0.05$ 下，能否认为该批电池的平均寿命达到要求（已知 $t_{0.05}(15)=1.753$）？并请用 $p$ 值的思路说明判断逻辑。
+\end{example}
+
+\begin{solution}
+$H_0:\mu\geq300$，$H_1:\mu<300$（左侧检验）。
+
+统计量 $T=\dfrac{\sqrt{16}(290-300)}{40}=\dfrac{4\times(-10)}{40}=-1$。
+
+拒绝域为 $T<-t_{0.05}(15)=-1.753$。由于 $-1>-1.753$，统计量未落入拒绝域，不拒绝 $H_0$。
+
+\textbf{$p$ 值视角：}$p=P\{T(15)<-1\}$，由 $t$ 分布表可知该概率明显大于 $0.05$（因为临界值 $-1.753$ 对应的概率才是 $0.05$），即 $p>\alpha$，故不拒绝 $H_0$，结论一致。
+\end{solution}
+
+\begin{answerblank}[5cm]
+\end{answerblank}
+
+
+\begin{exercisebox}
+某车间用两种不同的原料生产同一种产品，从用原料 $A$ 生产的产品中抽取 $n_1=12$ 件，测得平均重量 $\bar x=15.2$，$s_1^2=2.1$；从用原料 $B$ 生产的产品中抽取 $n_2=10$ 件，测得 $\bar y=14.5$，$s_2^2=1.8$。假设两样本独立，均来自正态总体且方差相等。在 $\alpha=0.05$ 下检验两种原料生产的产品平均重量是否有显著差异（提示：先写出 $H_0,H_1$，再计算 $S_w^2$ 与检验统计量，并写出拒绝域形式）。
+\end{exercisebox}
+
+\begin{answerblank}[5.5cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第10题）}\quad
+已知两组零件的尺寸 $X_i\ (i=1,2,\ldots,n)$ 和 $Y_j\ (j=1,2,\ldots,n)$ 均服从正态分布且相互独立。欲在显著性水平 $\alpha$ 下判断两组零件尺寸的均值是否相同，写出拒绝域的形式（可用样本均值和样本方差表达）。
+\end{exercisebox}
+
+\begin{answerblank}[3.3cm]
+\end{answerblank}
+
+\newpage
+% ===================================================
+\subsection{分布假设检验}
+% ===================================================
+
+\begin{knowledge}{分布拟合检验与皮尔逊定理}
+前面的参数假设检验主要讨论总体分布已知（常为正态分布）时对参数的判断；而\textbf{分布拟合检验}关注的是：由样本数据判断总体是否符合某一给定的理论分布。其一般假设写作
+\[
+  H_0:\ X\text{ 的分布函数为 }F(x),\qquad
+  H_1:\ X\text{ 的分布函数不是 }F(x).
+\]
+其中 $F(x)$ 可以完全已知，也可以函数形式已知但含有待估参数。实际操作中常先依据理论、经验或频率直方图提出候选分布，再用检验判断拟合是否足够合理。
+
+\medskip
+\textbf{皮尔逊定理：}设 $A_1,A_2,\ldots,A_r$ 构成互斥完备事件组，一次试验中它们的发生概率分别为 $p_1,p_2,\ldots,p_r$，其中 $p_i>0$ 且 $\sum_{i=1}^{r}p_i=1$。在 $n$ 次独立重复试验中，记 $A_i$ 发生次数为 $m_i$。当 $n\to\infty$ 时，
+\[
+  \chi^2=\sum_{i=1}^{r}\frac{(m_i-np_i)^2}{np_i}
+  \xrightarrow{d}\chi^2(r-1).
+\]
+该结论说明：当理论概率正确时，实际频数与理论频数的加权偏差平方和近似服从卡方分布，是卡方拟合优度检验的理论基础。
+\end{knowledge}
+
+\begin{tipbox}{皮尔逊定理与拟合优度检验的对应关系}
+皮尔逊定理中的 $m_i$ 对应每一组的\textbf{观测频数}，$np_i$ 对应\textbf{理论频数}。若理论分布中有 $l$ 个参数需由样本估计，则估计过程额外消耗 $l$ 个自由度，故拟合优度检验的自由度从 $r-1$ 变为 $r-l-1$。
+\end{tipbox}
+
+\begin{knowledge}{$\chi^2$ 拟合优度检验}
+\textbf{基本思想：}将样本观测值的取值范围划分为 $r$ 个互不相交的小区间（或类别），统计各区间内的实际频数 $m_i$，并根据假设分布计算理论概率 $p_i$，从而得到理论频数 $np_i$。若假设分布正确，则实际频数与理论频数应"接近"。
+
+\medskip
+\textbf{检验统计量：}
+\[
+  \chi^2 = \sum_{i=1}^{r}\frac{(m_i-np_i)^2}{np_i}
+\]
+
+\medskip
+\textbf{拒绝域：}
+\begin{itemize}[leftmargin=2em]
+  \item 假设分布\textbf{完全已知}（不含未知参数）：$\chi^2\geq\chi^2_\alpha(r-1)$；
+  \item 假设分布含 $l$ 个未知参数（需先用样本估计）：$\chi^2\geq\chi^2_\alpha(r-l-1)$。
+\end{itemize}
+
+\medskip
+\textbf{使用条件：}样本容量 $n$ 应足够大，且每个区间的理论频数 $np_i\geq5$；若某些区间 $np_i<5$，应将相邻区间\textbf{合并}，直至满足条件，合并后区间数记为新的 $r$。
+\end{knowledge}
+
+\begin{knowledge}{$\chi^2$ 独立性检验（列联表检验，了解）}
+对于两个分类变量构成的 $r\times c$ 列联表，检验"两变量是否独立"，统计量为
+\[
+  \chi^2=\sum_{i=1}^{r}\sum_{j=1}^{c}\frac{(n_{ij}-\hat n_{ij})^2}{\hat n_{ij}},\qquad
+  \hat n_{ij}=\frac{n_{i\cdot}\,n_{\cdot j}}{n},
+\]
+其中 $n_{i\cdot}$、$n_{\cdot j}$ 分别为第 $i$ 行、第 $j$ 列的边缘频数之和，$n$ 为总频数。在独立性成立的假设下，$\chi^2\sim\chi^2((r-1)(c-1))$（近似）。拒绝域为 $\chi^2\geq\chi^2_\alpha((r-1)(c-1))$。该方法与拟合优度检验本质相同，均是"实际频数与理论（期望）频数偏差的加权平方和"。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item 要求 $np_i\geq 5$，否则合并区间，合并后 $r$ 要重新统计。
+  \item 自由度为 $r-l-1$，其中 $l$ 是\textbf{用样本估计的未知参数个数}，容易漏减或多减。
+  \item \textbf{理论频数 $np_i$ 而非理论概率 $p_i$} 出现在统计量分母及分子中，不要混淆。
+  \item $\chi^2$ 拟合优度检验是\textbf{右侧检验}（单侧），不存在 $\chi^2_{\alpha/2}$ 形式的拒绝域。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+某调查机构想了解性别与是否喜欢某类电视节目是否有关，随机调查 $200$ 人，结果如下表所示：
+
+\begin{center}
+\begin{tabular}{cccc}
+  \toprule
+  & 喜欢 & 不喜欢 & 合计\\
+  \midrule
+  男 & 40 & 60 & 100\\
+  女 & 60 & 40 & 100\\
+  \midrule
+  合计 & 100 & 100 & 200\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+在 $\alpha=0.05$ 下检验"性别"与"是否喜欢该节目"是否独立（已知 $\chi^2_{0.05}(1)=3.841$）。
+\end{example}
+
+\begin{solution}
+按公式 $\hat n_{ij}=\dfrac{n_{i\cdot}n_{\cdot j}}{n}$，四格表中各理论频数均为 $\dfrac{100\times100}{200}=50$。
+
+\[
+  \chi^2=\sum\frac{(n_{ij}-50)^2}{50}=\frac{(-10)^2}{50}\times4=\frac{4\times100}{50}=8.
+\]
+
+自由度 $(r-1)(c-1)=(2-1)(2-1)=1$。由于 $\chi^2=8>\chi^2_{0.05}(1)=3.841$，拒绝 $H_0$，认为性别与是否喜欢该节目\textbf{不独立}（即存在关联）。
+\end{solution}
+
+\begin{answerblank}[5cm]
+\end{answerblank}
+
+\newpage
+
+\begin{example}
+某地区统计 $n=200$ 个家庭的孩子数如下表，检验该地区孩子数是否服从泊松分布（$\alpha=0.05$）。
+
+\begin{center}
+\begin{tabular}{ccccccc}
+  \toprule
+  孩子数 $k$ & 0 & 1 & 2 & 3 & 4 & $\geq5$\\
+  频数 $m_k$ & 48 & 73 & 51 & 20 & 6 & 2\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+（参数 $\lambda$ 未知，由 MLE 估计得 $\hat\lambda=\bar{x}=1.30$，$\chi^2_{0.05}(3)=7.815$）
+\end{example}
+
+\begin{solution}
+合并后 $r=5$，估计 1 个参数，自由度 $=3$。计算得 $\chi^2\approx1.399<7.815$，不拒绝 $H_0$。
+\end{solution}
+
+\begin{answerblank}[4cm]
+\end{answerblank}
+
+\begin{exercisebox}
+某骰子掷 $n=120$ 次，各点出现的频数如下：
+
+\begin{center}
+\begin{tabular}{ccccccc}
+  \toprule
+  点数 & 1 & 2 & 3 & 4 & 5 & 6\\
+  频数 & 18 & 24 & 17 & 22 & 19 & 20\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+在 $\alpha=0.05$ 下检验该骰子是否均匀（即各点出现概率均为 $1/6$）。已知 $\chi^2_{0.05}(5)=11.070$。请写出 $H_0$、理论频数、检验统计量的计算式与结论。
+\end{exercisebox}
+
+\begin{answerblank}[5cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第14题）}\quad
+某电子元件的寿命（单位：小时）被认为服从指数分布 $Exp(\beta)$。随机抽取 $100$ 个元件，寿命数据按区间分组如下，且样本均值为 $332$。
+\[
+\begin{array}{c|cccccc}
+\text{寿命区间（小时）} & [0,200) & [200,400) & [400,600) & [600,800) & [800,1000) & [1000,+\infty)\\
+\hline
+\text{观测频数 }O_i & 35 & 28 & 20 & 10 & 4 & 3
+\end{array}
+\]
+(1) 在显著性水平 $\alpha=0.05$ 下，使用卡方拟合优度检验判断样本是否可认为来自指数分布；
+
+(2) 将显著性水平改为 $\alpha=0.10$ 后重新检验，并解释显著性水平 $\alpha$ 与检验结论之间的关系。
+
+（可用分位点：$\chi^2_{0.05}(4)=9.488$，$\chi^2_{0.10}(4)=7.779$，$\chi^2_{0.05}(3)=7.815$，$\chi^2_{0.10}(3)=6.251$）
+\end{exercisebox}
+
+\begin{answerblank}[7cm]
+\end{answerblank}
+
+\newpage
+
+% ===================================================
+\section{随机过程的基本知识}
+% ===================================================
+
+\subsection{随机过程的概念与有限维分布函数族}
+
+\begin{knowledge}{随机过程的定义}
+设 $\Omega$ 为某试验的样本空间，$T$ 为一给定的参数集。若对每个 $t\in T$，$X(t,\omega)$ 都是定义在 $\Omega$ 上的随机变量，则称 $\{X(t,\omega),t\in T\}$（简记为 $\{X(t),t\in T\}$ 或 $X_T$）为\textbf{随机过程}。
+
+\medskip
+\textbf{两种视角：}
+\begin{itemize}[leftmargin=2em]
+  \item 固定 $t\in T$：$X(t,\cdot)$ 是一个随机变量，$\{X(t,\cdot),t\in T\}$ 是一族随机变量；
+  \item 固定 $\omega\in\Omega$：$X(\cdot,\omega)$ 是参数 $t$ 的一个普通函数，称为随机过程的一条\textbf{样本函数}（样本路径、轨道）。
+\end{itemize}
+
+\medskip
+$X(t,\omega)$（$t\in T,\omega\in\Omega$ 给定时）的取值称为随机过程的一个\textbf{状态}，全体状态构成的集合 $S$ 称为\textbf{状态空间}。
+
+\medskip
+\textbf{按参数集与状态空间分类：}依 $T$ 与 $S$ 是否可数，可分为（1）可数参数、可数状态；（2）可数参数、不可数状态；（3）不可数参数、可数状态；（4）不可数参数、不可数状态 四类。$T$ 可列时也称 $X_T$ 为\textbf{随机序列}（时间序列）；$T$ 为区间时称为\textbf{连续参数随机过程}。
+\end{knowledge}
+
+\begin{knowledge}{有限维分布函数族}
+对任意 $t\in T$，称
+\[
+  F_t(x)\stackrel{\text{def}}{=}P\{X(t)\leqslant x\}
+\]
+为 $X_T$ 的\textbf{一维分布函数}；
+
+对任意 $t_1,t_2\in T$，称
+\[
+  F_{t_1,t_2}(x_1,x_2)\stackrel{\text{def}}{=}P\{X(t_1)\leqslant x_1,X(t_2)\leqslant x_2\}
+\]
+为\textbf{二维分布函数}；
+
+一般地，对任意有限个 $t_1,\ldots,t_n\in T$，
+\[
+  F_{t_1,\ldots,t_n}(x_1,\ldots,x_n)\stackrel{\text{def}}{=}P\{X(t_1)\leqslant x_1,\ldots,X(t_n)\leqslant x_n\}
+\]
+为 $X_T$ 的 $n$ \textbf{维分布函数}。全体这样的分布函数称为 $X_T$ 的\textbf{有限维分布函数族}，它能完整地刻画随机过程的概率特性。
+
+\medskip
+\textbf{有限维分布函数族的两条性质：}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{对称性}：对 $(1,\ldots,n)$ 的任一排列 $(j_1,\ldots,j_n)$，有 $F_{t_1,\ldots,t_n}(x_1,\ldots,x_n)=F_{t_{j_1},\ldots,t_{j_n}}(x_{j_1},\ldots,x_{j_n})$；
+  \item \textbf{相容性}：对 $m<n$，有 $F_{t_1,\ldots,t_m}(x_1,\ldots,x_m)=F_{t_1,\ldots,t_m,t_{m+1},\ldots,t_n}(x_1,\ldots,x_m,\infty,\ldots,\infty)$。
+\end{itemize}
+\end{knowledge}
+
+\newpage
+
+\begin{example}
+设随机过程 $X_T$ 只有两条样本曲线
+\[
+  X(t,\omega_1)=k\cos t,\qquad X(t,\omega_2)=k\sin t,\qquad -\infty<t<+\infty,
+\]
+其中 $k(>0)$ 为常数，$P(\omega_1)=\dfrac{1}{3}$，$P(\omega_2)=\dfrac{2}{3}$，求 $X_T$ 的一维分布函数 $F_0(x)$ 和二维分布函数 $F_{0,\pi/2}(x_1,x_2)$。
+\end{example}
+
+\begin{solution}
+由题意，$X(0)\sim\begin{pmatrix}0 & k\\ \dfrac{2}{3} & \dfrac{1}{3}\end{pmatrix}$，故
+\[
+  F_0(x)=\begin{cases}0, & x<0,\\ \dfrac{2}{3}, & 0\leqslant x<k,\\ 1, & x\geqslant k.\end{cases}
+\]
+
+类似地，$\left(X(0),X\left(\dfrac{\pi}{2}\right)\right)\sim\begin{pmatrix}(0,k) & (k,0)\\ \dfrac{2}{3} & \dfrac{1}{3}\end{pmatrix}$，故
+\[
+  F_{0,\pi/2}(x_1,x_2)=\begin{cases}0, & x_1<0\text{ 或 }x_2<0\text{ 或 }0\leqslant x_1<k,0\leqslant x_2<k,\\ \dfrac{1}{3}, & x_1\geqslant k,0\leqslant x_2<k,\\ \dfrac{2}{3}, & 0\leqslant x_1<k,x_2\geqslant k,\\ 1, & x_1\geqslant k,x_2\geqslant k.\end{cases}
+\]
+\end{solution}
+
+\begin{answerblank}[4cm]
+\end{answerblank}
+\newpage
+
+\subsection{随机过程的数字特征}
+
+\begin{knowledge}{均值函数、方差函数与相关函数}
+设 $X_T=\{X(t),t\in T\}$ 为随机过程。
+
+\medskip
+\textbf{均值函数：}$\displaystyle m(t)\stackrel{\text{def}}{=}E[X(t)]$。
+
+\medskip
+\textbf{方差函数：}$\displaystyle D(t)\stackrel{\text{def}}{=}D[X(t)]=E\{[X(t)-m(t)]^2\}$，记 $\sigma(t)=\sqrt{D(t)}$ 为标准差函数。
+
+\medskip
+\textbf{自相关函数（简称相关函数）：}
+\[
+  R_X(t_1,t_2)\stackrel{\text{def}}{=}E[X(t_1)X(t_2)],\qquad t_1,t_2\in T.
+\]
+
+\medskip
+\textbf{自协方差函数（简称协方差函数）：}
+\[
+  C_X(t_1,t_2)\stackrel{\text{def}}{=}\Cov(X(t_1),X(t_2)),\qquad t_1,t_2\in T.
+\]
+
+\medskip
+\textbf{基本关系：}
+\[
+  C_X(t_1,t_2)=R_X(t_1,t_2)-m(t_1)m(t_2),\qquad D(t)=C_X(t,t)=R_X(t,t)-m^2(t).
+\]
+当 $m(t)\equiv 0$ 时，$C_X(t_1,t_2)\equiv R_X(t_1,t_2)$。
+
+\medskip
+\textbf{二阶矩过程：}若对任意 $t\in T$，$E[X^2(t)]$ 都存在，则称 $X_T$ 为\textbf{二阶矩过程}。由柯西-施瓦茨不等式，二阶矩过程的均值函数和相关函数都存在；均值函数和相关函数是随机过程最基本的两个数字特征。
+\end{knowledge}
+
+\begin{knowledge}{互相关函数与互协方差函数}
+设 $X_T=\{X(t),t\in T\}$，$Y_T=\{Y(t),t\in T\}$ 是定义在同一样本空间、有同一参数集 $T$ 的两个随机过程。
+
+\medskip
+\textbf{互相关函数：}$\displaystyle R_{XY}(t_1,t_2)\stackrel{\text{def}}{=}E[X(t_1)Y(t_2)]$。
+
+\textbf{互协方差函数：}$\displaystyle C_{XY}(t_1,t_2)\stackrel{\text{def}}{=}\Cov(X(t_1),Y(t_2))=E\{[X(t_1)-m_X(t_1)][Y(t_2)-m_Y(t_2)]\}$。
+
+\medskip
+\textbf{和过程的均值与相关函数：}记 $Z_T=\{X(t)+Y(t),t\in T\}$，则
+\[
+  m_Z(t)=m_X(t)+m_Y(t),
+\]
+\[
+  R_Z(t_1,t_2)=R_X(t_1,t_2)+R_{XY}(t_1,t_2)+R_{YX}(t_1,t_2)+R_Y(t_1,t_2).
+\]
+特别地，当 $m_X(t)\equiv m_Y(t)\equiv 0$ 且 $X_T$ 与 $Y_T$ 不相关时，$R_Z(t_1,t_2)=R_X(t_1,t_2)+R_Y(t_1,t_2)$。
+\end{knowledge}
+
+\begin{knowledge}{两过程的不相关与相互独立}
+若对任意 $t_1,t_2\in T$ 都有 $C_{XY}(t_1,t_2)\equiv 0$，则称 $X_T$ 与 $Y_T$ \textbf{不相关}。
+
+\medskip
+若对任意正整数 $n,m$ 及任意 $t_1,\ldots,t_n,t_1',\ldots,t_m'\in T$，$(X(t_1),\ldots,X(t_n))$ 与 $(Y(t_1'),\ldots,Y(t_m'))$ 相互独立，则称 $X_T$ 与 $Y_T$ \textbf{相互独立}。
+
+\medskip
+若 $X_T$ 与 $Y_T$ 相互独立且二阶混合矩存在，则它们必不相关；反之不一定成立。
+\end{knowledge}
+
+\begin{example}
+设随机过程 $X_T=\{Vt+b,-\infty<t<+\infty\}$，其中 $b$ 为常数，$V$ 为随机变量且 $V\sim N(0,1)$，求 $X_T$ 的均值函数和相关函数。
+\end{example}
+
+\begin{solution}
+对任意 $t\in(-\infty,+\infty)$，
+\[
+  m(t)=E(Vt+b)=tE(V)+b=b.
+\]
+
+对任意 $t_1,t_2\in(-\infty,+\infty)$，
+\[
+  R(t_1,t_2)=E[(Vt_1+b)(Vt_2+b)]=t_1t_2E(V^2)+b(t_1+t_2)E(V)+b^2=t_1t_2+b^2.
+\]
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+
+\begin{example}
+设随机过程 $X_T=\{A\cos(\lambda t+\Phi),-\infty<t<+\infty\}$，其中 $\lambda>0$ 为常数，$A$ 和 $\Phi$ 相互独立，$A\sim U(0,1)$，$\Phi\sim U(0,2\pi)$，求 $X_T$ 的均值函数和相关函数。
+\end{example}
+
+\begin{solution}
+对任意 $t\in(-\infty,+\infty)$，由 $A$ 与 $\Phi$ 独立，
+\[
+  m(t)=E(A)\cdot E[\cos(\lambda t+\Phi)]=\int_0^1 a\,\mathrm{d}a\cdot\int_0^{2\pi}\cos(\lambda t+\varphi)\frac{1}{2\pi}\mathrm{d}\varphi=0.
+\]
+
+对任意 $t_1,t_2\in(-\infty,+\infty)$，
+\[
+  R(t_1,t_2)=E(A^2)E[\cos(\lambda t_1+\Phi)\cos(\lambda t_2+\Phi)]=\int_0^1a^2\,\mathrm{d}a\cdot\frac{1}{2}\cos[\lambda(t_2-t_1)]=\frac{1}{6}\cos[\lambda(t_1-t_2)].
+\]
+\end{solution}
+
+\begin{answerblank}[5cm]
+\end{answerblank}
+
+\begin{methodbox}
+\textbf{1、积化和差公式：}
+\[
+\begin{aligned}
+\sin\alpha\cos\beta &= \frac{1}{2}[\sin(\alpha+\beta)+\sin(\alpha-\beta)] \\[6pt]
+\cos\alpha\sin\beta &= \frac{1}{2}[\sin(\alpha+\beta)-\sin(\alpha-\beta)] \\[6pt]
+\cos\alpha\cos\beta &= \frac{1}{2}[\cos(\alpha+\beta)+\cos(\alpha-\beta)] \\[6pt]
+\sin\alpha\sin\beta &= \frac{1}{2}[\cos(\alpha-\beta)-\cos(\alpha+\beta)]
+\end{aligned}
+\]
+
+\textbf{2、和差化积公式：}
+\[
+\begin{aligned}
+\sin A + \sin B &= 2\sin\frac{A+B}{2}\cos\frac{A-B}{2} \\[6pt]
+\sin A - \sin B &= 2\cos\frac{A+B}{2}\sin\frac{A-B}{2} \\[6pt]
+\cos A + \cos B &= 2\cos\frac{A+B}{2}\cos\frac{A-B}{2} \\[6pt]
+\cos A - \cos B &= -2\sin\frac{A+B}{2}\sin\frac{A-B}{2}
+\end{aligned}
+\]
+\end{methodbox}
+
+\vspace{2cm}
+\begin{exercisebox}
+\textbf{25年期末往年题（第7题）}\quad
+设 $X(t)=At^2+B$，其中 $A$ 和 $B$ 是相互独立的随机变量，它们的均值分别为 $\mu_A,\mu_B$，且方差都为 $1$。求自协方差函数 $C_X(t_1,t_2)$。
+\end{exercisebox}
+
+\begin{answerblank}[2.8cm]
+\end{answerblank}
+
+\newpage
+\subsection{随机过程的基本类型}
+
+\begin{knowledge}{正态过程与正交增量过程}
+\textbf{正态过程（高斯过程）：}若 $X_T=\{X(t),t\in T\}$ 的任一有限维分布都是多维正态分布，即对任意 $n\geqslant1$ 和任意 $t_1,\ldots,t_n\in T$，$(X(t_1),\ldots,X(t_n))$ 的概率密度为
+\[
+  f_{t_1,\ldots,t_n}(x_1,\ldots,x_n)=(2\pi)^{-\frac{n}{2}}|\boldsymbol{C}|^{-\frac{1}{2}}\exp\left\{-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{m})^{\mathrm{T}}\boldsymbol{C}^{-1}(\boldsymbol{x}-\boldsymbol{m})\right\},
+\]
+其中 $\boldsymbol{m}=(m_X(t_1),\ldots,m_X(t_n))^{\mathrm{T}}$，$\boldsymbol{C}$ 为以 $C_X(t_i,t_j)$ 为元素的对称正定矩阵，则称 $X_T$ 为\textbf{正态过程}。正态过程的有限维分布完全由均值函数和相关函数决定。
+
+\medskip
+\textbf{正交增量过程：}设 $X_T=\{X(t),t\geqslant0\}$ 为二阶矩过程，若对任意 $0\leqslant t_1<t_2\leqslant t_3<t_4$，恒有
+\[
+  E\{[X(t_2)-X(t_1)][X(t_4)-X(t_3)]\}=0,
+\]
+则称 $X_T$ 为\textbf{正交增量过程}。若规定 $X(0)=0$，记 $g(s)\stackrel{\text{def}}{=}E[X^2(s)]$，则 $R_X(s,t)=g(s\wedge t)$（$s\wedge t=\min\{s,t\}$），且 $g(t)$ 是单调非降函数。
+\end{knowledge}
+
+\begin{knowledge}{独立增量过程与马尔可夫过程}
+\textbf{独立增量过程：}设 $X_T=\{X(t),t\geqslant0\}$，若对任意 $0\leqslant t_1<t_2<\cdots<t_n$，增量 $X(t_2)-X(t_1),\ldots,X(t_n)-X(t_{n-1})$ 相互独立，则称 $X_T$ 为\textbf{独立增量过程}。若增量 $X(s+t)-X(s)$（$s\geqslant0,t>0$）的分布与 $s$ 无关，则称 $X_T$ 为\textbf{平稳独立增量过程}。独立增量过程未必是二阶矩过程，反之亦然；泊松过程和布朗运动是二阶矩存在的独立增量过程的典型代表。
+
+\medskip
+\textbf{马尔可夫过程（无后效性）：}设 $X_T=\{X(t),t\in T\}$，$T\subset[0,+\infty)$。若对任意 $n\geqslant1$，任意 $0\leqslant t_1<\cdots<t_n$ 及 $s>0$，恒有
+\[
+  P\{X(t_n+s)\leqslant x\mid X(t_1)=x_1,\ldots,X(t_n)=x_n\}=P\{X(t_n+s)\leqslant x\mid X(t_n)=x_n\},
+\]
+则称 $X_T$ 为\textbf{马尔可夫过程}（简称马氏过程），即"已知现在，将来与过去无关"。若 $T=\{0,1,2,\ldots\}$ 且状态空间 $S$ 可数，称为\textbf{马尔可夫链}；若 $T=[0,+\infty)$ 且 $S$ 可数，称为\textbf{连续参数马氏链}。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{二阶矩过程类的重要子类}：正态过程、正交增量过程和（宽）平稳过程都属于二阶矩过程，但独立增量过程不一定是二阶矩过程。
+  \item \textbf{正态过程的特殊性}：均值函数与相关函数完全决定其有限维分布，因而可在分布范围内研究问题，结论更强。
+  \item \textbf{两种分类方法互补}：按参数集与状态空间分类明确但意义有限；按性质特点分类（正态过程、独立增量过程、马氏过程等）突出共性但类与类之间没有明确界限。例如泊松过程既是二阶矩过程，又是独立增量过程，还是连续参数马氏链。
+  \item \textbf{马氏过程的核心}：判断关键在于"已知现在状态，将来与过去无关"，不要求增量独立或同分布。
+\end{itemize}
+\end{warning}
+
+\subsection{泊松过程}
+
+\begin{knowledge}{计数过程与泊松过程的定义}
+若以 $N(t)$ 表示时间 $(0,t]$ 内某随机事件 $A$ 的发生次数，则称 $\{N(t),t\geqslant0\}$ 为\textbf{计数过程}。计数过程满足：$N(t)$ 取非负整数；$s<t$ 时 $N(s)\leqslant N(t)$；$N(t)-N(s)$（$s<t$）表示 $(s,t]$ 内事件 $A$ 的发生次数。
+
+\medskip
+\textbf{定义（宏观形式）：}设 $\{N(t),t\geqslant0\}$ 是计数过程，若
+\begin{enumerate}[leftmargin=2em]
+  \item $N(0)=0$；
+  \item 是独立增量过程；
+  \item 对任意 $s\geqslant0,t>0$，$\displaystyle P\{N(t+s)-N(s)=k\}=\dfrac{(\lambda t)^k}{k!}\mathrm{e}^{-\lambda t}$，$k=0,1,2,\ldots$，
+\end{enumerate}
+则称 $\{N(t),t\geqslant0\}$ 是强度为 $\lambda$ 的\textbf{泊松过程}。
+
+\medskip
+\textbf{等价定义（微观形式）：}条件 (1)(2) 不变，条件 (3) 替换为：对任意 $t\geqslant0$ 及充分小的 $\Delta t>0$，
+\[
+  P\{N(t+\Delta t)-N(t)=1\}=\lambda\Delta t+o(\Delta t),\qquad P\{N(t+\Delta t)-N(t)\geqslant2\}=o(\Delta t).
+\]
+两种定义在本质上等价（证明利用增量独立性及微分方程逐项求解）。
+\end{knowledge}
+
+\begin{knowledge}{泊松过程的数字特征}
+因 $N(t)=N(t)-N(0)\sim P(\lambda t)$，所以
+\[
+  m(t)=E[N(t)]=\lambda t,\qquad D(t)=D[N(t)]=\lambda t.
+\]
+
+\medskip
+\textbf{协方差函数与相关函数：}
+\[
+  C(s,t)=\lambda\min\{s,t\},\qquad R(s,t)=\lambda\min\{s,t\}+\lambda^2 st.
+\]
+
+\medskip
+$\lambda=E[N(t)]/t$，即单位时间内事件 $A$ 的平均发生次数，这是"强度"的来由。若强度随时间变化为 $\lambda(t)$，则称为\textbf{非齐次泊松过程}，其均值函数为 $m(t)=\displaystyle\int_0^t\lambda(\tau)\mathrm{d}\tau$。
+\end{knowledge}
+
+\begin{knowledge}{等待时间与时间间隔}
+设 $\{N(t),t\geqslant0\}$ 是强度为 $\lambda$ 的泊松过程，$S_0=0$，$S_n$（$n\geqslant1$）表示事件 $A$ 第 $n$ 次发生的时刻（等待时间）。
+
+\medskip
+\textbf{$S_n$ 的密度（$\Gamma$ 分布/Erlang 分布）：}
+\[
+  f_{S_n}(t)=\begin{cases}\dfrac{\lambda(\lambda t)^{n-1}}{(n-1)!}\mathrm{e}^{-\lambda t}, & t>0,\\ 0, & t\leqslant0.\end{cases}
+\]
+特别地，$S_1$ 服从参数为 $\lambda$ 的指数分布。
+
+\medskip
+\textbf{时间间隔 $T_n=S_n-S_{n-1}$：}
+
+\textbf{定理（泊松过程的特征性定理）：}强度为 $\lambda$ 的泊松过程的时间间隔序列 $\{T_n\}$ 是相互独立的随机变量序列，且都服从参数为 $\lambda$ 的指数分布；反之，若计数过程的时间间隔序列独立同分布于该指数分布，则该过程是强度为 $\lambda$ 的泊松过程。即：\textbf{一个计数过程是泊松过程 $\Leftrightarrow$ 其时间间隔相互独立且服从同一指数分布}。
+\end{knowledge}
+
+\begin{example}
+设通过某路口的汽车流可看作泊松过程，若在 $1$ 分钟内没有车通过的概率为 $0.2$，求在 $2$ 分钟内有多于 $1$ 辆车通过的概率。
+\end{example}
+
+\begin{solution}
+由 $P\{N(1)=0\}=\mathrm{e}^{-\lambda}=0.2$，得 $\lambda=\ln5$。
+
+$2$ 分钟内 $N(2)\sim P(2\lambda)=P(2\ln5)$，
+\[
+  P\{N(2)>1\}=1-P\{N(2)=0\}-P\{N(2)=1\}=1-\mathrm{e}^{-2\lambda}-2\lambda\mathrm{e}^{-2\lambda}.
+\]
+代入 $\mathrm{e}^{-\lambda}=0.2$，得 $\mathrm{e}^{-2\lambda}=0.04$，$2\lambda=2\ln5\approx3.219$，故
+\[
+  P\{N(2)>1\}=1-0.04-3.219\times0.04\approx1-0.04-0.1288\approx0.831.
+\]
+\end{solution}
+
+\begin{answerblank}[5cm]
+\end{answerblank}
+
+
+\subsection{布朗运动}
+
+\begin{knowledge}{布朗运动（维纳过程）的定义与性质}
+设 $\{W(t),t\geqslant0\}$ 为随机过程，若满足
+\begin{enumerate}[leftmargin=2em]
+  \item $W(0)=0$；
+  \item 是独立增量过程；
+  \item 增量 $W(t)-W(s)\sim N(0,\sigma^2|t-s|)$，$\sigma>0$，
+\end{enumerate}
+则称 $\{W(t),t\geqslant0\}$ 为\textbf{布朗运动}或\textbf{维纳过程}。
+
+\medskip
+\textbf{布朗运动的性质：}
+\begin{enumerate}[leftmargin=2em]
+  \item $\{W(t),t\geqslant0\}$ 是\textbf{平稳独立增量过程}；
+  \item $\{W(t),t\geqslant0\}$ 是\textbf{正态过程}（任一 $(W(t_1),\ldots,W(t_n))$ 可写成独立正态增量的线性组合）；
+  \item $m_W(t)=0$（$t\geqslant0$），$C_W(s,t)=R_W(s,t)=\sigma^2\min\{s,t\}$（$s,t\geqslant0$）。
+\end{enumerate}
+
+\medskip
+推导要点：由 (3) 知 $W(t)\sim N(0,\sigma^2t)$，故 $D_W(t)=\sigma^2t$；当 $s<t$ 时，由增量独立性，
+\[
+  C_W(s,t)=\Cov(W(s),W(t)-W(s)+W(s))=\Cov(W(s),W(s))=D[W(s)]=\sigma^2s,
+\]
+同理 $s\geqslant t$ 时 $C_W(s,t)=\sigma^2t$，合并即得 $C_W(s,t)=\sigma^2\min\{s,t\}$。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{泊松过程与布朗运动的共性}：都满足 $X(0)=0$ 且为独立增量过程，区别在于增量分布——泊松过程增量服从泊松分布（离散状态空间），布朗运动增量服从正态分布（连续状态空间）。
+  \item \textbf{协方差函数形式相似但含义不同}：泊松过程 $C(s,t)=\lambda\min\{s,t\}$，布朗运动 $C_W(s,t)=\sigma^2\min\{s,t\}$，两者推导思路完全一致（均利用增量独立性将 $\Cov(X(s),X(t))$ 化为 $D[X(\min\{s,t\})]$）。
+  \item \textbf{布朗运动是正态过程但泊松过程不是}：因正态过程要求有限维分布均为多维正态分布，而泊松分布是离散分布。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设 $\{W(t),t\geqslant0\}$ 是参数为 $\sigma^2$ 的布朗运动，$a>0$ 为常数。求 $X(t)=W(t+a)-W(a)$（$t\geqslant0$）的自协方差函数，并说明 $\{X(t),t\geqslant0\}$ 也是布朗运动。
+\end{example}
+
+\begin{solution}
+由独立增量性，$X(t)=W(t+a)-W(a)$ 也满足 $X(0)=0$，是独立增量过程，且增量
+\[
+  X(t)-X(s)=W(t+a)-W(s+a)\sim N(0,\sigma^2|t-s|),
+\]
+故 $\{X(t),t\geqslant0\}$ 仍是参数为 $\sigma^2$ 的布朗运动。
+
+其自协方差函数为
+\[
+  C_X(s,t)=C_W(s+a,t+a)=\sigma^2\min\{s,t\}.
+\]
+
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+% ===================================================
+\section{平稳过程}
+% ===================================================
+
+\subsection{平稳过程的概念}
+
+\begin{knowledge}{严平稳过程与宽平稳过程}
+\textbf{严平稳过程：}设 $X_T=\{X(t),t\in T\}$，若对任意 $n\geqslant1$，任意 $t_1,\ldots,t_n\in T$ 和任意 $\tau$（使 $t_1+\tau,\ldots,t_n+\tau\in T$），都有
+\[
+  (X(t_1),\ldots,X(t_n))\stackrel{d}{=}(X(t_1+\tau),\ldots,X(t_n+\tau)),
+\]
+则称 $X_T$ 为\textbf{严平稳过程}，即任何有限维分布对时间推移保持不变。
+
+\medskip
+\textbf{从严平稳到宽平稳：}若严平稳过程是二阶矩过程，则由 $X(t)\stackrel{d}{=}X(t+\tau)$ 及 $(X(0),X(\tau))\stackrel{d}{=}(X(t),X(t+\tau))$ 可得
+\[
+  E[X(t)]=\text{常数},\qquad E[X(t)X(t+\tau)]\text{ 与 }t\text{ 无关，只与 }\tau\text{ 有关}.
+\]
+
+\medskip
+\textbf{定义（宽平稳过程）：}设 $X_T=\{X(t),t\in T\}$ 是二阶矩过程，若
+\begin{enumerate}[leftmargin=2em]
+  \item 对任意 $t\in T$，$E[X(t)]$ 为常数；
+  \item 对任意 $t,t+\tau\in T$，$E[X(t)X(t+\tau)]$ 不依赖于 $t$，
+\end{enumerate}
+则称 $X_T$ 为\textbf{宽平稳过程}。此时记 $R_X(\tau)\stackrel{\text{def}}{=}E[X(t)X(t+\tau)]$ 为 $X_T$ 的自相关函数。
+
+\medskip
+本章讨论的"平稳过程"，若无特别说明均指\textbf{宽平稳过程}。
+\end{knowledge}
+
+\begin{knowledge}{严平稳与宽平稳的关系}
+一般地：
+\begin{itemize}[leftmargin=2em]
+  \item 严平稳过程未必是宽平稳过程（因严平稳过程未必有二阶矩）；
+  \item 宽平稳过程也未必是严平稳过程（宽平稳只约束一、二阶矩，不能保证有限维分布不变）；
+  \item 但在\textbf{二阶矩过程}类中，严平稳过程必为宽平稳过程，反之仍未必成立。
+\end{itemize}
+
+\medskip
+\textbf{命题：}若 $X_T$ 是\textbf{正态过程}，则 $X_T$ 是严平稳过程的充要条件为 $X_T$ 是宽平稳过程。
+
+\medskip
+\textit{说明}：必要性显然（正态过程是二阶矩过程）；充分性是因为正态过程的有限维分布完全由均值函数与相关函数决定，而宽平稳性恰好保证了这两者不随时间推移改变，从而有限维分布也不变。
+\end{knowledge}
+
+\newpage
+\begin{example}
+设 $\{X(n),n=0,\pm1,\pm2,\ldots\}$ 是互不相关的随机变量序列，且 $E[X(n)]=0$，$D[X(n)]=\sigma^2$（$n=0,\pm1,\pm2,\ldots$），证明它是平稳的。
+\end{example}
+
+\begin{solution}
+因 $E[X(n)]=0$ 对一切 $n$ 成立，又
+\[
+  E[X(m)X(m+n)]=\begin{cases}\sigma^2, & n=0,\\ 0, & n\neq0,\end{cases}
+\]
+不依赖于 $m$，故 $\{X(n)\}$ 是平稳序列。
+
+\textbf{注}：这种平稳随机序列称为\textbf{纯随机序列}或\textbf{白噪声序列}；若进一步 $X(n)\sim N(0,\sigma^2)$，则称为\textbf{正态白噪声}。
+\end{solution}
+
+\begin{answerblank}[1cm]
+\end{answerblank}
+
+
+\begin{example}
+设 $\{X(n),n=0,\pm1,\pm2,\ldots\}$ 是白噪声序列（均值 $0$，方差 $\sigma^2$），令
+\[
+  Y(n)=\sum_{k=0}^{N}a_kX(n-k)\qquad(n=0,\pm1,\pm2,\ldots),
+\]
+其中 $N$ 为自然数，$a_0,a_1,\ldots,a_N$ 为常数。证明 $\{Y(n)\}$ 是平稳序列。
+\end{example}
+
+\begin{solution}
+$E[Y(n)]=\displaystyle\sum_{k=0}^{N}a_kE[X(n-k)]=0$，与 $n$ 无关。
+
+又
+\[
+  E[Y(m)Y(m+n)]=\sum_{k=0}^N\sum_{j=0}^Na_ka_jE[X(m-k)X(m+n-j)]
+  =\begin{cases}0, & |n|>N,\\[4pt] \displaystyle\sum_{k=0}^{N-|n|}a_ka_{n+k}\sigma^2, & |n|\leqslant N,\end{cases}
+\]
+不依赖于 $m$，故 $\{Y(n)\}$ 是平稳序列（称为白噪声序列的滑动和）。
+\end{solution}
+
+\begin{answerblank}[2cm]
+\end{answerblank}
+
+\begin{exercisebox}
+\textbf{25年期末往年题（第18题）}\quad
+设 $A$ 和 $\theta$ 是相互独立的随机变量，其中
+\[
+  f_A(a)=
+  \begin{cases}
+    \dfrac{a}{\sigma^2}\exp\left(-\dfrac{a^2}{2\sigma^2}\right), & a>0,\\
+    0, & a\leq0.
+  \end{cases}
+\]
+定义随机过程
+\[
+  X(t)=A\cos(\omega_0t+\theta),\qquad -\infty<t<+\infty.
+\]
+(1) 求该过程的均值函数 $m_X(t)$ 和自相关函数 $R_X(t_1,t_2)$（或 $R_X(\tau)$）；
+
+(2) 判断该过程是否为宽平稳过程，并写出判定依据。
+\end{exercisebox}
+
+\begin{answerblank}[10cm]
+\end{answerblank}
+
+
+\newpage
+
+\subsection{相关函数的性质}
+
+\begin{knowledge}{自相关函数的性质}
+设 $X_T=\{X(t),t\in T\}$ 是平稳过程，$R_X(\tau)\stackrel{\text{def}}{=}E[X(t)X(t+\tau)]$ 为其自相关函数，则 $R_X(\tau)$ 具有以下性质：
+\begin{enumerate}[leftmargin=2em]
+  \item $R_X(0)\geqslant0$；
+  \item $|R_X(\tau)|\leqslant R_X(0)$；
+  \item $R_X(-\tau)=R_X(\tau)$（偶函数）；
+  \item \textbf{非负定性}：对任意正整数 $n$，任意实数 $t_1,\ldots,t_n$ 和复数 $z_1,\ldots,z_n$，都有
+  \[
+    \sum_{k=1}^{n}\sum_{l=1}^{n}R_X(t_k-t_l)z_k\overline{z}_l\geqslant0.
+  \]
+\end{enumerate}
+
+\medskip
+\textbf{证明要点：}
+\begin{itemize}[leftmargin=2em]
+  \item (1) $R_X(0)=E[X^2(t)]\geqslant0$；
+  \item (2) 由柯西-施瓦茨不等式 $|E(XY)|\leqslant\sqrt{E(X^2)}\sqrt{E(Y^2)}$ 直接得到；
+  \item (3) $E[X(t)X(t+\tau)]$ 只依赖于差 $\tau$，而 $-\tau=t-(t+\tau)$，故 $R_X(-\tau)=E[X(t+\tau)X(t)]=R_X(\tau)$；
+  \item (4) $\displaystyle\sum_{k,l}R_X(t_k-t_l)z_k\overline{z}_l=E\left[\left|\sum_{k=1}^nX(t_k)z_k\right|^2\right]\geqslant0$。
+\end{itemize}
+
+\medskip
+平稳过程的自协方差函数 $C_X(\tau)=\Cov(X(t),X(t+\tau))$ 同样具有上述四条性质（将 $R$ 换成 $C$ 即可）。
+
+\medskip
+非负定性是平稳过程自相关函数的本质特性：理论上可证明，任一在 $\tau=0$ 处连续且 $f(0)\neq0$ 的非负定函数 $f(\tau)$，必是某平稳过程的自相关函数。
+\end{knowledge}
+
+\begin{knowledge}{互相关函数的性质}
+设 $X_T=\{X(t),t\in T\}$，$Y_T=\{Y(t),t\in T\}$ 是两个平稳过程，若 $E[X(t)Y(t+\tau)]$ 不依赖于 $t$，则称 $X_T$ 与 $Y_T$ \textbf{平稳相关}，其互相关函数记为
+\[
+  R_{XY}(\tau)=E[X(t)Y(t+\tau)].
+\]
+相应地，$\Cov(X(t),Y(t+\tau))=R_{XY}(\tau)-m_Xm_Y\stackrel{\text{def}}{=}C_{XY}(\tau)$ 也不依赖于 $t$。
+
+\medskip
+\textbf{互相关函数的性质：}
+\begin{enumerate}[leftmargin=2em]
+  \item $R_{XY}(-\tau)=R_{YX}(\tau)$；
+  \item $|R_{XY}(\tau)|\leqslant\sqrt{R_X(0)}\sqrt{R_Y(0)}$。
+\end{enumerate}
+互协方差函数 $C_{XY}(\tau)$ 也有相应的两条性质。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{$R_X(-\tau)=R_X(\tau)$ 是偶函数性质，不是奇函数}：常见错误是与互相关函数的性质 $R_{XY}(-\tau)=R_{YX}(\tau)$ 混淆——互相关函数一般不是偶函数，$X_T\ne Y_T$ 时 $R_{XY}(\tau)\ne R_{XY}(-\tau)$。
+  \item \textbf{$|R_X(\tau)|\leqslant R_X(0)$ 表明 $\tau=0$ 处取最大值（绝对值意义下）}：这是判断一个函数能否作为自相关函数的快速检验之一（必要条件）。
+  \item \textbf{非负定性是"本质特性"}：单凭 (1)(2)(3) 三条不能保证某函数一定是自相关函数，还需验证非负定性。
+  \item \textbf{平稳相关的前提}：$X_T$ 与 $Y_T$ 各自平稳，且 $E[X(t)Y(t+\tau)]$ 不依赖 $t$，三者缺一不可。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设 $X_T=\{X(t),t\in T\}$ 是平稳过程，均值为 $m_X$，自相关函数为 $R_X(\tau)$。证明 $Y_T=\{aX(t)+b,t\in T\}$（$a,b$ 为常数）仍为平稳过程，并求其均值与自相关函数。
+\end{example}
+
+\begin{solution}
+均值：$E[Y(t)]=aE[X(t)]+b=am_X+b$，为常数，与 $t$ 无关。
+
+自相关函数：
+\[
+  R_Y(t,t+\tau)=E[Y(t)Y(t+\tau)]=E\{[aX(t)+b][aX(t+\tau)+b]\}
+\]
+\[
+  =a^2E[X(t)X(t+\tau)]+ab\,E[X(t)]+ab\,E[X(t+\tau)]+b^2
+  =a^2R_X(\tau)+2abm_X+b^2,
+\]
+不依赖于 $t$，只依赖于 $\tau$。故 $Y_T$ 是平稳过程，均值为 $am_X+b$，自相关函数为 $R_Y(\tau)=a^2R_X(\tau)+2abm_X+b^2$。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+\newpage
+
+\subsection{各态历经性}
+
+\begin{knowledge}{时间平均与时间相关函数}
+设 $\{X(t),-\infty<t<+\infty\}$ 是平稳过程，其均值 $m_X$ 与相关函数 $R_X(\tau)$ 通常未知。若用 $n$ 次重复试验估计这些数字特征，需要的样本量很大，实际中往往难以实现。各态历经性正是为解决"能否用\textbf{一条}样本函数估计过程的数字特征"而提出的概念。
+
+\medskip
+\textbf{时间平均：}若以下均方极限存在，
+\[
+  \langle X(t)\rangle\stackrel{\text{def}}{=}(\text{m.s.})\lim_{T\to+\infty}\frac{1}{2T}\int_{-T}^{T}X(t)\,\mathrm{d}t,
+\]
+则称 $\langle X(t)\rangle$ 为 $X(t)$ 在 $(-\infty,+\infty)$ 上的\textbf{时间平均}。
+
+\medskip
+\textbf{时间相关函数：}对固定的 $\tau$，若以下均方极限存在，
+\[
+  \langle X(t)X(t+\tau)\rangle\stackrel{\text{def}}{=}(\text{m.s.})\lim_{T\to+\infty}\frac{1}{2T}\int_{-T}^{T}X(t)X(t+\tau)\,\mathrm{d}t,
+\]
+则称之为 $X(t)$ 在 $(-\infty,+\infty)$ 上的\textbf{时间相关函数}。
+
+\medskip
+注意：$\langle X(t)\rangle$ 与 $\langle X(t)X(t+\tau)\rangle$（对固定 $\tau$）本身都是\textbf{随机变量}。
+\end{knowledge}
+
+\begin{knowledge}{各态历经性的定义}
+设 $m_X=E[X(t)]$，$R_X(\tau)=E[X(t)X(t+\tau)]$（$\tau$ 固定）。
+\begin{itemize}[leftmargin=2em]
+  \item 若 $\langle X(t)\rangle=m_X$（a.s.），则称 $X(t)$ 具有\textbf{数学期望的各态历经性}（遍历性）；
+  \item 若 $\langle X(t)X(t+\tau)\rangle=R_X(\tau)$（a.s.），则称 $X(t)$ 具有\textbf{相关函数的各态历经性}；
+  \item 若上述两式都成立，则称 $X(t)$ 具有\textbf{各态历经性}，简称 $X(t)$ 为\textbf{各态历经过程}。
+\end{itemize}
+
+\medskip
+直观理解：平稳过程的统计特性不随时间推移而改变，"各态历经"意味着过程的一条样本函数随时间的演变能够"遍历"过程的所有可能状态，因而对时间求平均等价于对样本空间求平均（统计平均）。
+\end{knowledge}
+
+\begin{knowledge}{数学期望的各态历经定理}
+设 $\{X(t),-\infty<t<+\infty\}$ 是平稳过程，则 $\langle X(t)\rangle=m_X$（a.s.）的充要条件是
+\[
+  \lim_{T\to+\infty}\frac{1}{T}\int_0^{2T}\left(1-\frac{\tau}{2T}\right)[R_X(\tau)-m_X^2]\,\mathrm{d}\tau=0.
+\]
+
+\medskip
+\textbf{推论（充分条件）：}若平稳过程 $X_T$ 满足
+\[
+  \lim_{\tau\to+\infty}R_X(\tau)=m_X^2\qquad(\text{即 }\lim_{\tau\to+\infty}C_X(\tau)=0),
+\]
+则 $X_T$ 具有数学期望的各态历经性。
+
+\medskip
+\textit{直观含义}：当时间间隔 $\tau$ 无限增大时，$X(t)$ 与 $X(t+\tau)$ 之间的线性相关性趋于消失（即协方差趋于 $0$）的平稳过程，必具有数学期望的各态历经性。
+\end{knowledge}
+
+\begin{knowledge}{相关函数的各态历经定理}
+设 $\{X(t),-\infty<t<+\infty\}$ 是平稳过程，若对任意固定的 $\tau$，$\{X(t)X(t+\tau),-\infty<t<+\infty\}$ 也是平稳过程，则 $\langle X(t)X(t+\tau)\rangle=R_X(\tau)$（a.s.）的充要条件是
+\[
+  \lim_{T\to+\infty}\frac{1}{T}\int_0^{2T}\left(1-\frac{\tau_1}{2T}\right)[R_\tau(\tau_1)-R_X^2(\tau)]\,\mathrm{d}\tau_1=0,
+\]
+其中 $R_\tau(\tau_1)=E[X(t)X(t+\tau)X(t+\tau_1)X(t+\tau_1+\tau)]$。
+
+\medskip
+\textbf{证明思路}：固定 $\tau$，令 $Y_\tau(t)=X(t)X(t+\tau)$，则 $\{Y_\tau(t)\}$ 也是平稳过程，且 $E[Y_\tau(t)]=R_X(\tau)$，$\langle Y_\tau(t)\rangle=\langle X(t)X(t+\tau)\rangle$。于是 $X(t)$ 的相关函数各态历经性等价于 $Y_\tau(t)$ 的数学期望各态历经性，再套用上一定理即得结论（此时 $Y_\tau(t)$ 的相关函数恰为 $R_\tau(\tau_1)$）。
+\end{knowledge}
+
+\begin{warning}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{并非所有平稳过程都具有各态历经性}：例如 $X(t)\equiv\xi$（$\xi\sim N(0,\sigma^2)$，$-\infty<t<+\infty$）是平稳过程（$m_X=0$，$R_X(\tau)=\sigma^2$），但 $\langle X(t)\rangle=\xi\neq0=m_X$（除非 $\xi$ 退化为常数），故不具有各态历经性。\textbf{一般地，若随机过程退化为单个随机变量（不随时间"展开"），则通常不具有各态历经性}。
+  \item \textbf{各态历经性 vs 平稳性}：各态历经性是平稳过程的\textbf{更强}的性质，平稳过程未必各态历经；只有当各态历经定理中的充要条件成立时才具有各态历经性。
+  \item \textbf{各态历经定理的充要条件常难直接验证}：因为 $R_X(\tau)$、$m_X$、$R_\tau(\tau_1)$ 本身往往未知；工程上常采取"先假定各态历经、再由实践检验"的做法。
+  \item \textbf{各态历经性的意义}：一旦确认过程各态历经，就可以仅用\textbf{一条}样本函数的时间平均来近似估计 $m_X$ 与 $R_X(\tau)$（即 $m_X\approx\dfrac{1}{N}\sum_{k=1}^Nx\!\left(k\dfrac{T}{N}\right)$，$R_X\!\left(r\dfrac{T}{N}\right)\approx\dfrac{1}{N-r}\sum_{k=1}^{N-r}x\!\left(k\dfrac{T}{N}\right)x\!\left(k\dfrac{T}{N}+r\dfrac{T}{N}\right)$），从而避免大量重复试验。
+\end{itemize}
+\end{warning}
+
+\begin{example}
+设 $\{X(t)=a\cos(\omega_0t+\Phi),-\infty<t<+\infty\}$，其中 $a,\omega_0$ 是正常数，$\Phi\sim U(0,2\pi)$。讨论 $X(t)$ 的各态历经性。
+\end{example}
+
+\begin{solution}
+\textbf{先验证平稳性：}
+\[
+  E[X(t)]=a\int_0^{2\pi}\cos(\omega_0t+\varphi)\frac{1}{2\pi}\mathrm{d}\varphi=0,
+\]
+\[
+  E[X(t)X(t+\tau)]=\frac{a^2}{2}\cos(\omega_0\tau),
+\]
+均不依赖于 $t$，故 $X(t)$ 是平稳过程，$m_X=0$，$R_X(\tau)=\dfrac{a^2}{2}\cos(\omega_0\tau)$。
+
+\textbf{再计算时间平均：}
+\[
+  \langle X(t)\rangle=(\text{m.s.})\lim_{T\to+\infty}\frac{a}{2T}\int_{-T}^{T}(\cos\omega_0t\cos\Phi-\sin\omega_0t\sin\Phi)\,\mathrm{d}t=0=m_X.
+\]
+
+\textbf{时间相关函数：}
+\[
+  \langle X(t)X(t+\tau)\rangle=(\text{m.s.})\lim_{T\to+\infty}\frac{a^2}{2T}\int_{-T}^{T}\cos(\omega_0t+\Phi)\cos[\omega_0(t+\tau)+\Phi]\,\mathrm{d}t=\frac{a^2}{2}\cos(\omega_0\tau)=R_X(\tau).
+\]
+
+两式均成立，故 $X(t)$ \textbf{具有各态历经性}。
+\end{solution}
+
+\begin{answerblank}[3cm]
+\end{answerblank}
+
+% \begin{exercisebox}
+% 设 $X(t)\equiv\xi$（$-\infty<t<+\infty$），其中 $\xi$ 为二阶矩存在的随机变量。证明 $X(t)$ 具有数学期望的各态历经性的充要条件是 $D(\xi)=0$。（提示：先求出 $\langle X(t)\rangle$ 与 $m_X$，再利用"各态历经性要求 $\langle X(t)\rangle=m_X$ 几乎必然成立"。）
+% \end{exercisebox}
+
+% \begin{answerblank}[3cm]
+% \end{answerblank}
+
+% \newpage
+
+% ===================================================
+\section{期末复习要点速查}
+% ===================================================
+
+\begin{methodbox}{一、抽样、统计量与抽样分布}
+
+\textbf{1. 简单随机样本：}独立同分布；统计量是样本的函数，\textbf{不能含未知参数}。
+
+\textbf{2. 常用统计量：}
+\[
+\bar X=\frac1n\sum_{i=1}^nX_i,\qquad
+S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2,\qquad
+B_2=\frac1n\sum_{i=1}^n(X_i-\bar X)^2=\frac{n-1}{n}S^2.
+\]
+牢记：$\E(\bar X)=\mu$，$\D(\bar X)=\sigma^2/n$，$\E(S^2)=\sigma^2$。
+
+\textbf{3. 三大抽样分布：}
+\[
+\frac{\bar X-\mu}{\sigma/\sqrt n}\sim N(0,1),\qquad
+\frac{(n-1)S^2}{\sigma^2}\sim\chi^2(n-1),\qquad
+\frac{\bar X-\mu}{S/\sqrt n}\sim t(n-1).
+\]
+若 $X_i\sim N(\mu,\sigma^2)$，则 $\bar X$ 与 $S^2$ 独立；两独立卡方变量的比值（各自除自由度）服从 $F$ 分布。
+\end{methodbox}
+
+\begin{methodbox}{二、点估计与估计量评价}
+
+\textbf{1. 矩估计：}待估参数有几个，就通常联立几个“样本原点矩 $=$ 总体原点矩”的方程；正态总体中 $\hat\mu_{\rm 矩}=\bar X$，$\hat\sigma^2_{\rm 矩}=B_2$。
+
+\textbf{2. 最大似然估计：}
+\[
+L(\theta)=\prod_{i=1}^nf(x_i;\theta)\quad\text{或}\quad \prod_{i=1}^np(x_i;\theta),
+\]
+取 $\ell(\theta)=\ln L(\theta)$ 后求导；遇到均匀分布等含样本约束的模型，注意分析定义域和单调性。
+
+\textbf{3. MLE 不变性：}若 $\hat\theta$ 是 $\theta$ 的 MLE，则 $g(\hat\theta)$ 是 $g(\theta)$ 的 MLE。该性质\textbf{不可以直接套用于矩估计}。
+
+\textbf{4. 评价准则：}无偏性看 $\E(\hat\theta)=\theta$；有效性只比较无偏估计量的方差；有偏估计量比较
+\[
+\operatorname{MSE}(\hat\theta)=\D(\hat\theta)+[\operatorname{Bias}(\hat\theta)]^2;
+\]
+相合性证明常用大数定律、连续映射定理或切比雪夫不等式。
+\end{methodbox}
+
+\begin{methodbox}{三、区间估计}
+
+先找\textbf{枢轴量}，再按置信度 $1-\alpha$ 取分位数，最后对参数解不等式。
+
+\textbf{单正态总体：}
+\[
+\mu:\quad
+\begin{cases}
+\bar X\pm u_{\alpha/2}\dfrac{\sigma}{\sqrt n}, & \sigma^2\text{ 已知},\\[5pt]
+\bar X\pm t_{\alpha/2}(n-1)\dfrac{S}{\sqrt n}, & \sigma^2\text{ 未知},
+\end{cases}
+\]
+\[
+\sigma^2:\quad
+\left(\frac{(n-1)S^2}{\chi^2_{\alpha/2}(n-1)},\
+\frac{(n-1)S^2}{\chi^2_{1-\alpha/2}(n-1)}\right).
+\]
+
+\textbf{双总体：}均值差 $\mu_1-\mu_2$ 的区间先辨明方差是否已知/是否相等；等方差未知时用合并方差 $S_w^2$ 与 $t(n_1+n_2-2)$。方差比 $\sigma_1^2/\sigma_2^2$ 用 $F$ 分布。单侧区间用 $\alpha$，双侧区间用 $\alpha/2$。
+\end{methodbox}
+
+\begin{methodbox}{四、参数假设检验}
+
+\textbf{四步法：}提出 $H_0,H_1$ $\rightarrow$ 写出 $H_0$ 下统计量及其分布 $\rightarrow$ 定拒绝域 $\rightarrow$ 代入样本值并作结论。
+
+\textbf{方向判定：}“是否变化”对应双侧；“是否提高/超过”对应右侧；“是否降低/不足”对应左侧。结论必须写“拒绝 $H_0$”或“不拒绝 $H_0$”，不要写“接受 $H_0$”。
+
+\textbf{核心统计量：}
+\[
+U=\frac{\sqrt n(\bar X-\mu_0)}{\sigma}\quad(\sigma^2\text{已知}),\qquad
+T=\frac{\sqrt n(\bar X-\mu_0)}{S}\quad(\sigma^2\text{未知}),
+\]
+\[
+\chi^2=\frac{(n-1)S^2}{\sigma_0^2}\quad(\text{单总体方差}),\qquad
+F=\frac{S_1^2}{S_2^2}\quad(\text{两总体方差}).
+\]
+双总体均值（等方差未知）用
+\[
+T=\frac{(\bar X-\bar Y)-\delta}{S_w\sqrt{1/n_1+1/n_2}},
+\qquad
+S_w^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}.
+\]
+\end{methodbox}
+
+\begin{methodbox}{五、分布假设检验（皮尔逊卡方检验）}
+
+\textbf{皮尔逊统计量：}
+\[
+\chi^2=\sum_{i=1}^{r}\frac{(m_i-np_i)^2}{np_i}.
+\]
+$m_i$ 是观测频数，$np_i$ 是理论频数。皮尔逊定理给出：理论分布正确时，该统计量渐近服从卡方分布。
+
+\textbf{拟合优度检验：}
+\[
+H_0:F=F_0,\qquad H_1:F\neq F_0,\qquad
+\text{拒绝域 } \chi^2\geq\chi^2_\alpha(r-l-1),
+\]
+其中 $r$ 为\textbf{合并后}类别数，$l$ 为由样本估计的参数个数。每个理论频数原则上应不少于 $5$，否则先合并相邻组。
+
+\textbf{独立性检验：}
+\[
+\hat n_{ij}=\frac{n_{i\cdot}n_{\cdot j}}{n},\qquad
+\chi^2=\sum_i\sum_j\frac{(n_{ij}-\hat n_{ij})^2}{\hat n_{ij}},\qquad
+\mathrm{df}=(r-1)(c-1).
+\]
+卡方检验一律是\textbf{右侧检验}。
+\end{methodbox}
+
+\begin{methodbox}{六、随机过程与平稳过程}
+
+\textbf{1. 随机过程：}固定 $t$ 看随机变量，固定 $\omega$ 看样本函数；有限维分布函数族刻画过程全部概率特性。
+
+\textbf{2. 数字特征：}
+\[
+m_X(t)=\E[X(t)],\qquad
+R_X(t_1,t_2)=\E[X(t_1)X(t_2)],
+\]
+\[
+C_X(t_1,t_2)=R_X(t_1,t_2)-m_X(t_1)m_X(t_2),\qquad
+D[X(t)]=C_X(t,t).
+\]
+计算含随机系数的过程时，先利用独立性分离期望，再展开三角恒等式或代数式。
+
+\textbf{3. 基本类型：}熟悉正态过程、正交增量过程、独立增量过程与马尔可夫过程的定义；泊松过程要检查 $N(0)=0$、独立平稳增量以及 $N(t)\sim P(\lambda t)$；布朗运动要检查初值、正态独立增量和增量方差 $\sigma^2(t-s)$。
+
+\textbf{4. 宽平稳：}均值为常数，且 $R_X(t_1,t_2)$ 只依赖时差 $\tau=t_2-t_1$。二阶矩严平稳过程必为宽平稳；正态过程里，严平稳与宽平稳等价。
+\end{methodbox}
+
+\begin{tipbox}{考场最终检查清单}
+\begin{enumerate}[leftmargin=2em]
+  \item 先确认题目属于：点估计、区间估计、参数检验、分布检验，还是随机过程；
+  \item 对正态总体问题先判断：单总体/双总体、方差已知/未知、两方差是否相等、独立/配对；
+  \item 对卡方题先检查：理论频数、是否需要合并、估计了几个参数、自由度是否正确；
+  \item 对检验题写全：$H_0,H_1$、统计量、拒绝域（或 $p$ 值）、样本代入值、最终结论；
+  \item 对随机过程题写全：均值函数、相关/协方差函数，再逐条核对平稳性条件。
+\end{enumerate}
+\end{tipbox}
+
+\vfill
+
+\begin{center}
+  {\color{mygray}\rule{0.6\linewidth}{0.4pt}}
+
+  \vspace{0.5em}
+  {\small 本讲义仅供期末复习参考，建议结合教材例题与历年真题进行综合练习。}
+
+  {\small 祝各位同学考试顺利！}
+\end{center}
+
+\end{document}
